@@ -236,9 +236,32 @@ for(let n=21;n<=36;n++){
 add(3,"Final revision","No new tests.",[it("DM and EM · formula recall and four familiar examples",1.5),it("C, DS, algorithms, TOC and compiler · redo flagged traces",1.5),it("DL, COA, OS, DBMS and CN · review diagrams and formulas",1.5),it("GA and recurring mistakes · final one-page list",1)],[group("X","Review","Formula sheets, error log")]);
 add(3,"Light review and rest","Check your allotted date, venue and reporting time on the admit card.",[it("Read the one-page list and recall key formulas",1),it("Easy warm-up and exam strategy",.5),it("Prepare admit card and ID, check route, finish early",.5)],[group("X","Exam preparation","Documents, route, rest")]);
 
-const kk=(d,a,b,c)=>d.n+".s"+a+"_"+b+"_"+c,keysOf=d=>d.sub.flatMap((s,a)=>s[2].flatMap((g,b)=>g[1].map((_,c)=>kk(d,a,b,c))));
+// Keep original sections intact, including the separate subject-test checklists.
+const slots=[
+ [5,1,3],[2,2,1],[6,7,7],[8,8,14,15],[10,17,15],[16,6],
+ [9,10,8],[13,12,13],[14,14,15],[14,9],[12,3,3],[2,4],
+ [4,20],[18,12,18],[19,11],[17,11],[5,10],[13],
+ [21,21,21],[22,22],[22],[31,23],[27],[35,27],[23,33],[25,25],[29],[29]
+];
+const sourceOf=new Map(),ordered=[];
+D.forEach(d=>{d.sub=[]});
+oldDays.forEach((day,i)=>{
+ if(i>=slots.length)return;
+ day.sub.forEach((s,a)=>{
+  const d=D[slots[i][a]-1];
+  sourceOf.set(s,day.n+".s"+a);
+  ordered.push([d,d.sub.length]);
+  d.sub.push(s);
+ });
+});
+D.filter(d=>d.ph===3).forEach((d,j)=>{
+ const day=oldDays[j<7?28+j:53+j-7];
+ d.sub=day.sub;
+ day.sub.forEach((s,a)=>sourceOf.set(s,day.n+".s"+a));
+});
+const kk=(d,a,b,c)=>(d===oldDays[d.n-1]?d.n+".s"+a:"original."+sourceOf.get(d.sub[a]))+"_"+b+"_"+c,keysOf=d=>d.sub.flatMap((s,a)=>s[2].flatMap((g,b)=>g[1].map((_,c)=>kk(d,a,b,c))));
 const one=(d,a,h)=>{const s=d.sub[a];return `<div class="sc"><h4>${h?"Day "+d.n+" · "+s[1]:s[0]+(s[1]?" · "+s[1]:"")}</h4>`+s[2].map((g,b)=>(g[0]?`<h5>${g[0]}</h5>`:"")+g[1].map((t,c)=>{const k=kk(d,a,b,c);return `<label><input type="checkbox" ${S.c[k]?"checked":""} onchange="tg('${k}',this.checked)">${t}</label>`}).join("")).join("")+"</div>"};
-function bySubj(){const g={};D.forEach(d=>d.sub.forEach((s,a)=>{if(d.ph==1)(g[s[0]]=g[s[0]]||[]).push([d,a])}));
+function bySubj(){const g={};ordered.forEach(([d,a])=>{const s=d.sub[a];if(d.ph==1||s[0]=="Aptitude")(g[s[0]]=g[s[0]]||[]).push([d,a])});
 const ord=["C Programming","Data Structures","Algorithms","TOC","Compiler Design","Digital Logic","COA","Operating Systems","Computer Networks","DBMS","Discrete Maths","Eng Maths","Aptitude"];
 return ord.filter(k=>g[k]).map(k=>{let t=0,n=0;g[k].forEach(([d,a])=>d.sub[a][2].forEach((x,b)=>x[1].forEach((_,c)=>{t++;if(S.c[kk(d,a,b,c)])n++})));
 return `<details style="--c:var(--ac)"><summary><b>${k}</b><div class="mu">${n}/${t} subtopics · ${g[k].length} day(s)</div></summary><div class="in">`+g[k].map(([d,a])=>one(d,a,1)).join("")+`</div></details>`}).join("")}
@@ -359,6 +382,10 @@ document.addEventListener("keydown", e => {
   }
 });
 
+function restoreTicks(c){
+ for(const d of D)for(const k of keysOf(d))if(c[k.slice(9)])S.c[k]=1;
+ S.originalTopics=true
+}
 function migrate(old){
  if(!old?.c||old.plan)throw Error("Expected a 55-day planner code");
  S.archive={c:old.c,m:old.m||{},tr:old.tr||{},wk:old.wk||{},sd:old.sd};
@@ -371,15 +398,16 @@ function migrate(old){
  if(old.c[x.key]){S.c[k]=1;count++}
  if(typeof v==="string"&&/^[0-9. /-]+$/.test(v))S.tr[k]??=v;
  }));
- S.copied=count;save()
+ S.copied=count;restoreTicks(old.c);save()
 }
 try{let old=JSON.parse(localStorage.getItem("g55v1"));if(!localStorage.getItem(K)&&old?.c)migrate(old)}catch{}
+if(!S.originalTopics){restoreTicks(S.archive?.c||{});if(S.archive)save()}
 function historyView(){
  const o=S.archive;
  $("legacy").textContent=o?"55-day history · "+S.copied+" matching tests copied":"Import 55-day progress";
  let lines=[];
  if(o){
- lines.push("Original start · "+o.sd,"Matching test ticks and marks were copied. Other history is kept here. New lesson checklists start fresh.");
+ lines.push("Original start · "+o.sd,"Matching test ticks and marks were copied. Other history is kept here. Original subtopic ticks are included.");
  for(let [n,t] of Object.entries(o.wk))lines.push("Week "+n+" · "+t);
  for(let [n,t] of Object.entries(o.m))lines.push("Mock "+n+" · "+t);
  oldDays.forEach(d=>{
