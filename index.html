@@ -86,13 +86,13 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
 }
 
 </style></head><body><main>
-<header class="hero"><div class="hl"><div class="kick">// GATE CS 2027 · SAI SATHVIK'S</div><h1><span class="g">GATE REVISION PLANNER</span></h1><div class="mu">Topic tests → subject tests → 7 full mocks · 38 days · up to 8 h/day</div>
+<header class="hero"><div class="hl"><div class="kick">// GATE CS 2027 · SAI SATHVIK'S</div><h1><span class="g">GATE REVISION PLANNER</span></h1><div class="mu">320 subtopics → subject tests → 7 full mocks · 38 days · up to 8 h/day</div>
 <div class="row" style="margin:12px 0 6px"><label class="mu">START <input type="date" id="sd"></label><button id="core">Core only</button><button id="ex">Expand all</button><button id="rs">Reset</button><button id="workbooks">Workbooks</button>
 <button id="pyqbook">PYQ Book</button></div><div id="bh" class="mu"></div></div><div id="ring"></div></header>
 <div hidden><i id="pb"></i><div id="st"></div><div id="blk"></div><div id="bh2"></div></div>
 <div id="tiles"></div><h3>SUBJECT MASTERY</h3><div id="subj"></div>
 <details class="mkbox" id="mk"><summary>📈 MOCK SCORE TRACKER</summary><div id="mkb"></div></details><details class="mkbox"><summary id="legacy"></summary><div class="box"><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="history"></pre><input id="oldcode" placeholder="Optional old Sync code"> <button id="importOld">Copy 55-day history</button> <a href="https://ssaisathvik.github.io/saisathvik_/" target="_blank" rel="noopener">Original planner</a></div></details>
-<div class="row" id="tabs"></div><div id="days"></div>
+<div class="row" id="tabs"></div><div class="row" style="margin:10px 0"><button onclick="jumpDay(1)">Start at Day 1</button><input type="search" id="findTopic" aria-label="Find a subtopic" placeholder="Search all 320 subtopics" style="max-width:100%"><label class="mu"><input type="checkbox" id="showRepeats"> Include repeats</label><span class="mu" id="found"></span></div><div id="days"></div>
 <div class="box"><b>Reserve tests (use on spill / weak-subject days)</b><div id="res" class="mu" style="margin-top:6px"></div>
 <div class="mu">Complete the checklist within each timed block. Tag missed questions by concept, calculation or time. Core only hides starred extras. If a test is already done, use a fresh set from the same chapter.</div></div>
 <div id="resourceModal">
@@ -110,7 +110,7 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
 </div>
 
 </main><script>
-const G=id=>"https://gateoverflow.in/exam/"+id,K="g38v1";
+const G=id=>"https://gateoverflow.in/exam/"+id,K="g38fresh1";
 const P1=[
 ["C Programming","CProgramming_Workbook","Number rep & data types|Operators, precedence, side effects|Control flow, loops, switch|Storage classes & scope|Functions, recursion tracing|Pointers & arithmetic|Arrays, strings, 2D|Structs, unions, DMA","1361 C·T1;1362 C·T2;1363 C·T3"],
 ["Data Structures I","DataStructures_Workbook","Linked lists (single/double/circular)|Asymptotic notations|Loop time complexity|Stack: applications, expression eval|Queue, deque, circular queue","1389 DS·T1 Linked list;1390 DS·T2 Asymptotics;1391 DS·T3 Stack/Queue"],
@@ -167,7 +167,7 @@ if(d>=30&&d<=36)it2.push(it("Rapid-fire test (warm-up)",.75,1,G(RF[d-30])));
 D.push({n:d,ph:3,cn:"Repair cluster today (connected topics): "+CL[(d-29)%8],t:(dbl?"Double mock day · ":"Mock day · ")+"mocks "+(m-ks+1)+(ks>1?"–"+m:""),s:["Strategy: 15 min scan, easy-first, 2-mark/NAT pacing","Log marks per subject vs target","Weekly: compare score trend, pick weakest 3 subjects"],i:it2})}
 D.push({n:54,ph:3,t:"Final revision",s:["All formula sheets","Error log re-attempt","Weak subject PYQs","Aptitude formulas"],i:[it("Formula sheets · all subjects",2),it("Re-attempt entire error log",3),it("PYQs of 3 weakest subjects",3),it("Aptitude quick drills",1),it("Workbook answer-key skim of weak chapters",1)]});
 D.push({n:55,ph:3,t:"Light day · rest",s:["Skim error log only","Sleep early, no new topics"],i:[it("Error log skim",2),it("Formula sheet skim",1),it("Sleep ≥ 8 h, zero new material",0)]});
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||{plan:38,sd:"2026-12-30",c:{},core:0};
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||{fresh:1,plan:38,sd:"2026-12-30",c:{},core:0};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const col={1:"var(--p1)",2:"var(--p2)",3:"var(--p3)"},nm={1:"Learn + revise",2:"Subject/mixed",3:"Mocks / final"};let tab=0;
 const $=id=>document.getElementById(id),dt=n=>{const x=new Date(S.sd+"T00:00:00");x.setDate(x.getDate()+n-1);return x.toLocaleDateString(undefined,{day:"numeric",month:"short",weekday:"short"})};
@@ -243,35 +243,102 @@ const slots=[
  [4,20],[18,12,18],[19,11],[17,11],[5,10],[13],
  [21,21,21],[22,22],[22],[31,23],[27],[35,27],[23,33],[25,25],[29],[29]
 ];
-const sourceOf=new Map(),ordered=[];
-D.forEach(d=>{d.sub=[]});
-oldDays.forEach((day,i)=>{
- if(i>=slots.length)return;
- day.sub.forEach((s,a)=>{
-  const d=D[slots[i][a]-1];
-  sourceOf.set(s,day.n+".s"+a);
-  ordered.push([d,d.sub.length]);
-  d.sub.push(s);
+// Schedule first-pass work at item level. The original text remains in SUBD.
+const firstPass={
+ "1.0":[5,5,5,5,5,5,12,12,12,12,12,12,12],
+ "2.0":[1,1,2,2,2,2,2],
+ "6.1":[6,6,6,6,6,6,7,7],
+ "7.2":[8,8,8,8,8,9,9],
+ "11.1":[3,3,3,3,3,3,3,3,3,3,3],
+ "12.1":[4,4,4,4,4,20,20,20,20,20,20,20],
+ "13.0":[3,3,3,3,3,4,4,4,20,20,20,20,20],
+ "14.0":[18,18,18,18,19,19,19,19,19,19,19],
+ "17.1":[10,10,10,11,12,11,12],
+ "18.0":[13,14,14,14,15,16,16,16,17,18,17],
+ "19.2":[2,5,9,13,16,1,6,7,8,10,11,12,3,14,4,15,17,18,19,20]
+};
+const gaNames=[];
+function place(s,days){
+ let n=0;
+ const parts=new Map();
+ s[2].forEach(([head,items],b)=>items.forEach(t=>{
+  const day=days[n++];
+  if(!parts.has(day))parts.set(day,new Map());
+  const set=parts.get(day);
+  if(!set.has(b))set.set(b,[head,[]]);
+  set.get(b)[1].push(t);
+  if(s[0]==="Aptitude")gaNames[day]=head;
+ }));
+ for(const [day,groups] of parts)D[day-1].sub.push([s[0],s[1],Array.from(groups.values())]);
+}
+D.forEach(d=>d.sub=[]);
+oldDays.slice(0,28).forEach((day,i)=>day.sub.forEach((s,a)=>{
+ const k=day.n+"."+a;
+ if(firstPass[k])place(s,firstPass[k]);
+ if(k!=="19.2"&&!firstPass[k])D[slots[i][a]-1].sub.push(s);
+}));
+place(["Data Structures",SUBD[19][1][1],[SUBD[19][1][2][0]]],[3]);
+const dist=SUBD[18][0][2][1][1][4];
+D[18].sub.unshift(["Eng Maths","Engineering Mathematics",[["Probability and statistics",[dist]]]]);
+D[19].sub.unshift(["Eng Maths","Engineering Mathematics",SUBD[18][0][2]]);
+D.slice(0,20).forEach(d=>{
+ d.i.find(x=>x.t.startsWith("GA ·")).t="GA · "+gaNames[d.n];
+ d.cn+=" Focus on "+topics[d.n-1][2]+".";
+});
+D.filter(d=>d.ph===3).forEach((d,j)=>d.sub=oldDays[j<7?28+j:53+j-7].sub);
+const unique=new Set(),ordered=[];
+D.forEach(d=>d.sub.forEach((s,a)=>{
+ if(d.ph===3)return;
+ let groups=[];
+ for(const [h,items] of s[2]){
+ const keep=[];
+ items.forEach((t,c)=>{
+  const key=s[0]+"|"+t;
+  if(!unique.has(key))keep.push([t,c]);
+  unique.add(key);
  });
-});
-D.filter(d=>d.ph===3).forEach((d,j)=>{
- const day=oldDays[j<7?28+j:53+j-7];
- d.sub=day.sub;
- day.sub.forEach((s,a)=>sourceOf.set(s,day.n+".s"+a));
-});
-const kk=(d,a,b,c)=>(d===oldDays[d.n-1]?d.n+".s"+a:"original."+sourceOf.get(d.sub[a]))+"_"+b+"_"+c,keysOf=d=>d.sub.flatMap((s,a)=>s[2].flatMap((g,b)=>g[1].map((_,c)=>kk(d,a,b,c))));
-const one=(d,a,h)=>{const s=d.sub[a];return `<div class="sc"><h4>${h?"Day "+d.n+" · "+s[1]:s[0]+(s[1]?" · "+s[1]:"")}</h4>`+s[2].map((g,b)=>(g[0]?`<h5>${g[0]}</h5>`:"")+g[1].map((t,c)=>{const k=kk(d,a,b,c);return `<label><input type="checkbox" ${S.c[k]?"checked":""} onchange="tg('${k}',this.checked)">${t}</label>`}).join("")).join("")+"</div>"};
-function bySubj(){const g={};ordered.forEach(([d,a])=>{const s=d.sub[a];if(d.ph==1||s[0]=="Aptitude")(g[s[0]]=g[s[0]]||[]).push([d,a])});
-const ord=["C Programming","Data Structures","Algorithms","TOC","Compiler Design","Digital Logic","COA","Operating Systems","Computer Networks","DBMS","Discrete Maths","Eng Maths","Aptitude"];
-return ord.filter(k=>g[k]).map(k=>{let t=0,n=0;g[k].forEach(([d,a])=>d.sub[a][2].forEach((x,b)=>x[1].forEach((_,c)=>{t++;if(S.c[kk(d,a,b,c)])n++})));
-return `<details style="--c:var(--ac)"><summary><b>${k}</b><div class="mu">${n}/${t} subtopics · ${g[k].length} day(s)</div></summary><div class="in">`+g[k].map(([d,a])=>one(d,a,1)).join("")+`</div></details>`}).join("")}
-const SC={"C Programming":"#00e5ff","Data Structures":"#b6ff3b","Algorithms":"#ffb020","TOC":"#ff3df0","Compiler Design":"#9b6bff","Digital Logic":"#ff6b6b","COA":"#36f1b0","Operating Systems":"#4da3ff","Computer Networks":"#ffd34d","DBMS":"#ff8ad8","Discrete Maths":"#7dffb3","Eng Maths":"#c2a6ff"};
+ groups.push([h,keep]);
+ }
+ ordered.push({d,a,s,groups});
+}));
+const kk=(d,a,b,c)=>d.n+".s"+a+"_"+b+"_"+c,keysOf=d=>d.sub.flatMap((s,a)=>s[2].flatMap((g,b)=>g[1].map((_,c)=>kk(d,a,b,c))));
+const one=(d,a,h)=>{const s=d.sub[a];return `<div class="sc"><h4>${h?"Day "+d.n+" · "+s[1]:s[0]+(s[1]?" · "+s[1]:"")}</h4>`+s[2].map((g,b)=>(g[0]?`<h5>${g[0]}</h5>`:"")+g[1].map((t,c)=>{const k=kk(d,a,b,c);return `<label><input type="checkbox" ${S.c[k]?"checked":""} onchange="tg('${k}',this.checked)">${safeText(t)}</label>`}).join("")).join("")+"</div>"};
+let query="",repeats=false;
+const safeText=t=>t.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+function bySubj(){
+ const words=query.toLowerCase().trim().split(/\s+/);
+ const g={};let total=0;
+ for(const {d,a,s,groups} of ordered){
+ let inner="",count=0,done=0;
+ s[2].forEach(([h,items],b)=>{
+ let rows="";
+ items.forEach((t,c)=>{
+ if(!repeats&&!groups[b][1].some(p=>p[1]===c))return;
+ const full=[s[0],s[1],h,t,d.t,"Day "+d.n,Object.keys(subjects).find(k=>subjects[k]===s[0]),s[0]==="Eng Maths"?"Engineering Mathematics":s[0]==="Discrete Maths"?"Discrete Mathematics":""].join(" ").toLowerCase();
+ if(!words.every(w=>full.includes(w)))return;
+ const key=kk(d,a,b,c);count++;if(S.c[key])done++;
+ rows+='<label><input type="checkbox" '+(S.c[key]?"checked":"")+' onchange="tg(\''+key+'\',this.checked)">'+safeText(t)+'</label>';
+ });
+ if(rows)inner+=(h?"<h5>"+safeText(h)+"</h5>":"")+rows;
+ });
+ if(!count)continue;
+ const z=g[s[0]]??={text:"",n:0,m:0};z.n+=count;z.m+=done;total+=count;
+ z.text+='<div class="sc"><h4><button onclick="jumpDay('+d.n+')">Day '+d.n+'</button> · '+safeText(s[1])+'</h4>'+inner+'</div>';
+ }
+ $("found").textContent=total+(repeats?" checklist entries including repeats":" distinct subtopics");
+ return Object.values(subjects).filter(k=>g[k]).map(k=>'<details open style="--c:var(--ac)"><summary><b>'+k+'</b><div class="mu">'+g[k].m+'/'+g[k].n+' subtopics</div></summary><div class="in">'+g[k].text+'</div></details>').join("")||"No matching subtopic. Try a shorter keyword.";
+}
+let selectedDay=1;
+function jumpDay(n){query="";repeats=false;$("findTopic").value="";$("showRepeats").checked=false;selectedDay=n;tab=0;render();document.querySelector('[data-d="'+n+'"]').scrollIntoView({block:"start"})}
+$("findTopic").oninput=e=>{query=e.target.value;tab=4;render()};
+$("showRepeats").onchange=e=>{repeats=e.target.checked;tab=4;render()};
+const SC={"Aptitude":"#ffb020","C Programming":"#00e5ff","Data Structures":"#b6ff3b","Algorithms":"#ffb020","TOC":"#ff3df0","Compiler Design":"#9b6bff","Digital Logic":"#ff6b6b","COA":"#36f1b0","Operating Systems":"#4da3ff","Computer Networks":"#ffd34d","DBMS":"#ff8ad8","Discrete Maths":"#7dffb3","Eng Maths":"#c2a6ff"};
 const sm=(k,v)=>{S.m=S.m||{};if(v==="")delete S.m[k];else S.m[k]=+v;save();render()},st2=v=>{S.tg=+v;save();render()};
 function dash(td,fi,fn,dh,all){const pct=all?dh/all:0,C=2*Math.PI*60;
 $("ring").innerHTML=`<svg viewBox="0 0 150 150" width="150" height="150"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="1" stop-color="#ff3df0"/></linearGradient></defs><circle cx="75" cy="75" r="60" fill="none" stroke="#1b2748" stroke-width="12"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#gr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 75 75)" style="filter:drop-shadow(0 0 6px #00e5ff)"/><text x="75" y="76" text-anchor="middle" fill="#e8f0ff" font-size="28" font-weight="800" font-family="ui-monospace,monospace">${Math.round(pct*100)}%</text><text x="75" y="95" text-anchor="middle" fill="#8190b3" font-size="11" font-family="ui-monospace,monospace">COMPLETE</text></svg>`;
 let tt=0,tn=0,mt=0,mn=0;D.forEach(d=>d.i.forEach((x,j)=>{const ck=S.c[d.n+"."+j];if(d.ph==3&&/Mock|Official GATE/.test(x.t)){mt++;if(ck)mn++}else if(x.l&&d.ph!==3){tt++;if(ck)tn++}}));
 $("tiles").innerHTML=[["DAYS",D.filter(dn).length+"/38","--lm"],["HOURS",(+dh.toFixed(2))+"/"+all,"--cy"],["TESTS",tn+"/"+tt,"--am"],["MOCKS",mn+"/"+mt,"--mg"],["NEXT",fi?"Day "+fn:"Done","--vi"]].map(t=>`<div class="tile" style="--c:var(${t[2]})"><span>${t[0]}</span><b>${t[1]}</b></div>`).join("");
-const g={};D.filter(d=>d.ph==1).forEach(d=>d.sub.forEach((s,a)=>{const o=g[s[0]]=g[s[0]]||[0,0];s[2].forEach((x,b)=>x[1].forEach((_,c)=>{o[1]++;if(S.c[kk(d,a,b,c)])o[0]++}))}));
+const g={};for(const {d,a,s,groups} of ordered){const o=g[s[0]]??=[0,0];groups.forEach(([,items],b)=>items.forEach(([,c])=>{o[1]++;if(S.c[kk(d,a,b,c)])o[0]++}))}
 $("subj").innerHTML=Object.keys(SC).filter(k=>g[k]).map(k=>{const n=g[k][0],t=g[k][1],p=t?n/t*100:0;return `<div class="sj" style="--c:${SC[k]}"><b>${k}</b><div class="sb"><i style="width:${p}%"></i></div><span>${n}/${t} · ${Math.round(p)}%</span></div>`}).join("");
 const m=S.m||{},tg=S.tg||75,ks=Object.keys(m).map(Number).sort((a,b)=>a-b),pts=ks.map(k=>[(k-1)/6*300+10,90-Math.min(100,m[k])*.8]);
 $("mkb").innerHTML=`<div class="row">Target <input type="number" style="width:70px" value="${tg}" onchange="st2(this.value)"> / 100 <span class="mu">avg ${ks.length?(ks.reduce((a,k)=>a+m[k],0)/ks.length).toFixed(1):"–"} · best ${ks.length?Math.max(...ks.map(k=>m[k])):"–"} · logged ${ks.length}/7</span></div><svg viewBox="0 0 320 100" width="100%" height="110"><line x1="10" x2="310" y1="${90-tg*.8}" y2="${90-tg*.8}" stroke="#b6ff3b" stroke-dasharray="4 4"/><polyline fill="none" stroke="#ff3df0" stroke-width="2.5" points="${pts.map(p=>p.join(",")).join(" ")}" style="filter:drop-shadow(0 0 4px #ff3df0)"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#00e5ff"/>`).join("")}</svg><div class="mg">`+Array.from({length:7},(_,i)=>`<label>M${i+1}<input type="number" min="0" max="100" value="${m[i+1]??""}" onchange="sm(${i+1},this.value)"></label>`).join("")+`</div>`}
@@ -285,20 +352,20 @@ return L.map(({d,tasks,subs})=>{let last="";
 const th=tasks.map(([x,k])=>`<label class="it ${x.o?"opt":""}">${box(k)}<span>${x.o?"⭐ ":""}${x.l?`<a href="${x.l}" target="_blank" rel="noopener">${x.t}</a>`:x.t} <span class="mu">${x.h?x.h+" h":""}</span></span></label>`).join("");
 const sh=subs.map(([sj,g,t,k])=>{const h=sj+(g?" · "+g:""),hd=h!=last?`<h5>${h}</h5>`:"";last=h;return hd+`<label>${box(k)}${t}</label>`}).join("");
 return `<details data-d="p${d.n}" style="--c:${col[d.ph]}"><summary><b>Day ${d.n} · ${d.t}</b><span class="tag">${nm[d.ph]}</span><div class="mu">${dt(d.n)} · ${tasks.reduce((a,p)=>a+p[0].h,0).toFixed(1)} h left · ${tasks.length} tasks · ${subs.length} subtopics pending</div></summary><div class="in">${th}${sh?`<div class="sc">${sh}</div>`:""}</div></details>`}).join("")}
-function render(){const td=Math.floor((new Date(new Date().toDateString())-new Date(S.sd+"T00:00:00"))/864e5)+1;
+function render(){$("found").textContent="";const td=Math.floor((new Date(new Date().toDateString())-new Date(S.sd+"T00:00:00"))/864e5)+1;
 $("sd").value=S.sd;$("core").className=S.core?"on":"";
 let tot=0,dh=0,all=0;D.forEach(d=>{vis(d).forEach(x=>{all+=x.h;if(S.c[d.n+"."+d.i.indexOf(x)])dh+=x.h})});
 const fi=D.find(d=>!dn(d)),fn=fi?fi.n:39,beh=td>0?Math.max(0,Math.min(td,39)-fn):0;
 $("pb").style.width=(all?dh/all*100:0)+"%";{const n=Math.round(20*(all?dh/all:0));$("blk").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")}$("bh2").textContent="\u2713 "+(D.filter(dn).length)+" / 38 days complete";$("st").innerHTML="<span class=\"d\">"+Math.round(dh)+" / "+Math.round(all)+" h done · "+(fi?"next: Day "+fn:"all done")+"</span>";
 $("bh").textContent=td<1?"Plan starts "+dt(1):td>38?"Plan window over":"Today = Day "+td+(beh>0?" · you’re "+beh+" day(s) behind → turn on Core only, use the next buffer":" · on track");
-$("tabs").innerHTML=["All","Phase 1","Phase 2","Phase 3","Subtopics by subject","⏳ Pending ("+pendList(td).length+")"].map((x,i)=>`<button class="${tab==i?"on":""}" onclick="tab=${i};render()">${x}</button>`).join("");
+$("tabs").innerHTML=["All","Phase 1","Phase 2","Phase 3","Subtopics by subject","⏳ Pending ("+pendList(td).length+")"].map((x,i)=>`<button class="${tab==i?"on":""}" onclick="tab=${i};if(tab!==4){query='';$('findTopic').value='';repeats=false;$('showRepeats').checked=false}render()">${x}</button>`).join("");
 $("days").innerHTML=tab==5?pendView(td):tab==4?bySubj():D.filter(d=>!tab||d.ph==tab).map(d=>{const v=vis(d),ids=v.map(x=>d.i.indexOf(x)),k=ids.filter(j=>S.c[d.n+"."+j]).length,ks=keysOf(d),sk=ks.filter(x=>S.c[x]).length;
-return `<details data-d="${d.n}" class="${d.n==td?"today ":""}${k==v.length?"done":""}" style="--c:${col[d.ph]}" ${d.n==td?"open":""}><summary><b>Day ${d.n} · ${d.t}</b><span class="tag">${nm[d.ph]}</span><div class="mu">${dt(d.n)} · ${+hrs(d).toFixed(2)} h · ${k}/${v.length} tasks · ${sk}/${ks.length} subtopics</div></summary><div class="in">${d.cn?"<div class='mu' style='margin:0 0 6px'>🔗 "+d.cn+"</div>":""}`+
+return `<details data-d="${d.n}" class="${d.n==td?"today ":""}${k==v.length?"done":""}" style="--c:${col[d.ph]}" ${d.n==selectedDay||d.n==td?"open":""}><summary><b>Day ${d.n} · ${d.t}</b><span class="tag">${nm[d.ph]}</span><div class="mu">${dt(d.n)} · ${+hrs(d).toFixed(2)} h · ${k}/${v.length} tasks · ${sk}/${ks.length} subtopics</div></summary><div class="in">${d.cn?"<div class='mu' style='margin:0 0 6px'>🔗 "+d.cn+"</div>":""}`+
 v.map((x,j)=>`<label class="it ${x.o?"opt":""}"><input type="checkbox" ${S.c[d.n+"."+ids[j]]?"checked":""} onchange="tg('${d.n}.${ids[j]}',this.checked)"><span>${x.o?"⭐ ":""}${x.l?`<a href="${x.l}" target="_blank" rel="noopener">${x.t}</a>`:x.t} <span class="mu">${x.h?x.h+" h":""}</span></span></label>`).join("")+
 d.sub.map((_,a)=>one(d,a,0)).join("")+`</div></details>`}).join("");
 $("res").innerHTML=RES;dash(td,fi,fn,dh,all)}
 function tg(k,v){if(v)S.c[k]=1;else delete S.c[k];save();const id=e=>e.id||e.dataset.d||(e.querySelector("summary b")||{}).textContent,o=new Set([...document.querySelectorAll("details[open]")].map(id));render();document.querySelectorAll("details").forEach(e=>e.open=o.has(id(e)))}
-$("sd").onchange=e=>{S.sd=e.target.value;save();render()};$("ex").onclick=()=>{const ds=[...document.querySelectorAll("details")],o=ds.some(e=>!e.open);ds.forEach(e=>e.open=o)};$("core").onclick=()=>{S.core=S.core?0:1;save();render()};$("rs").onclick=()=>{if(confirm("Clear all progress?")){S.c={};save();render()}};
+$("sd").onchange=e=>{S.sd=e.target.value;save();render()};$("ex").onclick=()=>{const ds=[...document.querySelectorAll("#days details")],o=ds.every(e=>!e.open);ds.forEach(e=>e.open=o)};$("core").onclick=()=>{S.core=S.core?0:1;save();render()};$("rs").onclick=()=>{if(confirm("Clear all progress?")){S.c={};save();render()}};
 
 // ===============================
 // STUDY RESOURCE PDF MANAGEMENT
@@ -382,29 +449,11 @@ document.addEventListener("keydown", e => {
   }
 });
 
-// One-time cleanup of ticks added automatically by the earlier import.
-if(!S.manualChecks){
- const imported=S.archive?.c||{};
- D.forEach(d=>{
-  for(const k of keysOf(d))if(imported[k.slice(9)])delete S.c[k];
-  d.i.forEach((x,j)=>{if(x.key&&imported[x.key])delete S.c[d.n+"."+j]});
- });
- S.manualChecks=true;
- if(S.archive)save()
-}
 function migrate(old){
  S.manualChecks=true;
  if(!old?.c||old.plan)throw Error("Expected a 55-day planner code");
  S.archive={c:old.c,m:old.m||{},tr:old.tr||{},wk:old.wk||{},sd:old.sd};
- S.tr??={}; S.m??={};let count=0;
- for(const k of ["tg","tg2"])if(Number.isFinite(old[k]))S[k]??=old[k];
- for(let i=1;i<=7;i++)if(Number.isFinite(old.m?.[i]))S.m[i]??=old.m[i];
- D.forEach(d=>d.i.forEach((x,j)=>{
- if(!x.key)return;
- const k=d.n+"."+j,v=old.tr?.[x.key];
- if(old.c[x.key])count++
- if(typeof v==="string"&&/^[0-9. /-]+$/.test(v))S.tr[k]??=v;
- }));
+ let count=0; D.forEach(d=>d.i.forEach(x=>{if(x.key&&old.c[x.key])count++}));
  S.copied=count;save()
 }
 try{let old=JSON.parse(localStorage.getItem("g55v1"));if(!localStorage.getItem(K)&&old?.c)migrate(old)}catch{}
@@ -424,7 +473,7 @@ function historyView(){
  })}
  $("history").textContent=lines.join("\n")||"Open the original planner in the same browser or paste its Sync code here.";
 }
-$("importOld").onclick=()=>{try{const code=$("oldcode").value.trim();const old=JSON.parse(code?decodeURIComponent(escape(atob(code))):localStorage.getItem("g55v1"));if(!old?.c||old.plan)throw Error();if(S.archive&&!confirm("Refresh the old history and merge matching scores?"))return;migrate(old);location.reload()}catch{alert("No valid 55-day data found. Paste the old planner’s Sync code.")}};
+$("importOld").onclick=()=>{try{const code=$("oldcode").value.trim();const old=JSON.parse(code?decodeURIComponent(escape(atob(code))):localStorage.getItem("g55v1"));if(!old?.c||old.plan)throw Error();if(S.archive&&!confirm("Refresh the old history and retain your fresh checklist?"))return;migrate(old);location.reload()}catch{alert("No valid 55-day data found. Paste the old planner’s Sync code.")}};
 historyView();
 const reserve=document.createElement("details");
 reserve.innerHTML="<summary>All original test links · use as replacements</summary>";
@@ -436,7 +485,7 @@ $("res").after(reserve);
 render();
 /* Cross-device sync patch. Paste inside your existing script block. */
 (function(){
-const K="g38v1",T="g38tok",I="g38gid",TS="g38ts",F="gate38.json";
+const K="g38fresh1",T="g38freshTok",I="g38freshId",TS="g38freshTs",F="gate38fresh.json";
 const _si=Storage.prototype.setItem;let timer;
 const H=()=>({Authorization:"Bearer "+localStorage.getItem(T),Accept:"application/vnd.github+json"});
 /* stamp every progress save; auto-push to the cloud if a token is set */
@@ -477,7 +526,7 @@ const q=id=>document.getElementById(id);
 b.onclick=()=>{m.style.display="flex";q("sy-k").value=localStorage.getItem(T)||"";msg(localStorage.getItem(T)?"cloud sync is ON":"cloud sync is OFF")};
 q("sy-x").onclick=()=>m.style.display="none";
 q("sy-c").onclick=async()=>{const c=enc();try{await navigator.clipboard.writeText(c);msg("code copied")}catch(e){q("sy-t").value=c;q("sy-t").select();msg("copy it from the box")}};
-q("sy-l").onclick=()=>{try{const t=dec(q("sy-t").value);if(JSON.parse(t)?.plan!==38){msg("Use the 55-day history panel for old codes");return}_si.call(localStorage,K,t);_si.call(localStorage,TS,String(Date.now()));location.reload()}catch(e){msg("invalid code")}};
+q("sy-l").onclick=()=>{try{const t=dec(q("sy-t").value);if(JSON.parse(t)?.fresh!==1){msg("Use the 55-day history panel for old codes");return}_si.call(localStorage,K,t);_si.call(localStorage,TS,String(Date.now()));location.reload()}catch(e){msg("invalid code")}};
 q("sy-s").onclick=async()=>{const v=q("sy-k").value.trim();if(!v)return;_si.call(localStorage,T,v);localStorage.removeItem(I);msg("connecting...");
  try{const id=await findId();if(id)pull(false);else push()}catch(e){msg("connect failed: "+e.message)}};
 q("sy-p").onclick=push;q("sy-g").onclick=()=>pull(false);
