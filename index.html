@@ -380,9 +380,26 @@ if(!S.allPapers){
  S.c=c;S.tr=tr;S.allPapers=true;
  try{if(localStorage.getItem(K)){if(!localStorage.getItem(K+"-before89"))localStorage.setItem(K+"-before89",localStorage.getItem(K));save()}}catch{}
 }
-function testDirectory(){
+function scheduledTests(){
  const list=[];
  D.forEach(d=>d.i.forEach((x,i)=>{if(x.l&&["Topic","Subject"].includes(kind(x)))list.push({d,x,key:d.n+"."+i})}));
+ return list;
+}
+function testView(type){
+ const rows=scheduledTests().filter(({x})=>kind(x)===type);
+ const total=rows.filter(({key})=>S.c[key]).length;
+ const names={C:"C Programming",DS:"Data Structures",Algo:"Algorithms",DM:"Discrete Mathematics",EM:"Engineering Mathematics",DL:"Digital Logic",COA:"Computer Organization and Architecture",OS:"Operating Systems",TOC:"Theory of Computation",CD:"Compiler Design",DB:"DBMS",CN:"Computer Networks"};
+ return '<h3>'+type+' tests · '+total+' / '+rows.length+' completed</h3>'+Object.entries(names).map(([code,name])=>{
+ const items=rows.filter(({x})=>x.t.startsWith(code+"·"));
+ if(!items.length)return "";
+ return `<details open id="papers-${type}-${code}" style="--c:${type==="Topic"?"var(--p1)":"var(--p2)"}"><summary><b>${name}</b> <span class="mu">${items.filter(({key})=>S.c[key]).length}/${items.length}</span></summary><div class="in">`+items.map(({d,x,key})=>{
+ const label=safeText(x.t.split(" —")[0]);
+ return `<div class="row" style="padding:8px 0;border-top:1px solid var(--bd)"><input type="checkbox" aria-label="Complete ${label}" ${S.c[key]?"checked":""} onchange="tg('${key}',this.checked)"><a style="flex:1 1 145px" href="${x.l}" target="_blank" rel="noopener">${label}</a><span class="mu">${x.h} h</span><button onclick="jumpDay(${d.n})">Day ${d.n} · ${dt(d.n)}</button></div>`;
+ }).join("")+"</div></details>";
+ }).join("");
+}
+function testDirectory(){
+ const list=scheduledTests();
  $("testIndex").innerHTML=["Topic","S1","S2","S3"].map(label=>{
  const rows=list.filter(({x})=>label==="Topic"?kind(x)==="Topic":x.t.includes("·"+label));
  return '<details><summary>'+label+' tests · '+rows.filter(r=>S.c[r.key]).length+' / '+rows.length+'</summary>'+rows.map(({d,x,key})=>'<div class="row" style="margin:8px"><button onclick="jumpDay('+d.n+')">Day '+d.n+' · '+dt(d.n)+'</button><a target="_blank" rel="noopener" href="'+x.l+'">'+safeText(x.t.split(" —")[0])+'</a>'+(S.c[key]?' ✓':'')+'</div>').join("")+'</details>';
@@ -475,8 +492,8 @@ let tot=0,dh=0,all=0;D.forEach(d=>{vis(d).forEach(x=>{all+=x.h;if(S.c[d.n+"."+d.
 const fi=D.find(d=>!dn(d)),fn=fi?fi.n:39,beh=td>0?Math.max(0,Math.min(td,39)-fn):0;
 $("pb").style.width=(all?dh/all*100:0)+"%";{const n=Math.round(20*(all?dh/all:0));$("blk").innerHTML=Array.from({length:20},(_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")}$("bh2").textContent="\u2713 "+(D.filter(dn).length)+" / 38 days complete";$("st").innerHTML="<span class=\"d\">"+Math.round(dh)+" / "+Math.round(all)+" h done · "+(fi?"next: Day "+fn:"all done")+"</span>";
 $("bh").textContent=td<1?"Plan starts "+dt(1):td>38?"Plan window over":"Today = Day "+td+(beh>0?" · you’re "+beh+" day(s) behind → turn on Core only, use the next buffer":" · on track");
-$("tabs").innerHTML=["All","Phase 1","Phase 2","Phase 3","Subtopics by subject","⏳ Pending ("+pendList(td).length+")"].map((x,i)=>`<button class="${tab==i?"on":""}" onclick="tab=${i};if(tab!==4){query='';$('findTopic').value='';repeats=false;$('showRepeats').checked=false}render()">${x}</button>`).join("");
-$("days").innerHTML=tab==5?pendView(td):tab==4?bySubj():D.filter(d=>!tab||d.ph==tab).map(d=>{const v=vis(d),ids=v.map(x=>d.i.indexOf(x)),k=ids.filter(j=>S.c[d.n+"."+j]).length,ks=keysOf(d),sk=ks.filter(x=>S.c[x]).length;
+$("tabs").innerHTML=["All","Phase 1","Phase 2","Phase 3","Subtopics by subject","⏳ Pending ("+pendList(td).length+")","Topic","Subject"].map((x,i)=>`<button class="${tab==i?"on":""}" onclick="tab=${i};if(tab!==4){query='';$('findTopic').value='';repeats=false;$('showRepeats').checked=false}render()">${x}</button>`).join("");
+$("days").innerHTML=tab===6?testView("Topic"):tab===7?testView("Subject"):tab==5?pendView(td):tab==4?bySubj():D.filter(d=>!tab||d.ph==tab).map(d=>{const v=vis(d),ids=v.map(x=>d.i.indexOf(x)),k=ids.filter(j=>S.c[d.n+"."+j]).length,ks=keysOf(d),sk=ks.filter(x=>S.c[x]).length;
 return `<details data-d="${d.n}" class="${d.n==td?"today ":""}${k==v.length?"done":""}" style="--c:${col[d.ph]}" ${d.n==selectedDay||d.n==td?"open":""}><summary><b>Day ${d.n} · ${d.t}</b><span class="tag">${nm[d.ph]}</span><div class="mu">${dt(d.n)} · ${+hrs(d).toFixed(2)} h · ${k}/${v.length} tasks · ${sk}/${ks.length} subtopics</div></summary><div class="in">${d.cn?"<div class='mu' style='margin:0 0 6px'>🔗 "+d.cn+"</div>":""}`+
 v.map((x,j)=>`<label class="it ${x.o?"opt":""}"><input type="checkbox" ${S.c[d.n+"."+ids[j]]?"checked":""} onchange="tg('${d.n}.${ids[j]}',this.checked)"><span>${x.o?"⭐ ":""}${x.l?`<a href="${x.l}" target="_blank" rel="noopener">${x.t}</a>`:x.t} <span class="mu">${x.h?x.h+" h":""}</span></span></label>`).join("")+
 d.sub.map(([name],a)=>(d.ph===1?'<div class="mu" style="margin-top:12px;color:var(--cy)">'+(name===subjects[topics[d.n-1][0]]&&!(d.n===4&&a===0)?"FIRST STUDY":name==="Aptitude"?"APTITUDE":"REVISION")+'</div>':"")+one(d,a,0)).join("")+`</div></details>`}).join("");
