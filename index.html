@@ -86,15 +86,15 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
 }
 
 </style></head><body><main>
-<header class="hero"><div class="hl"><div class="kick">// GATE CS 2027 · SAI SATHVIK'S</div><h1><span class="g">GATE REVISION PLANNER</span></h1><div class="mu">320 subtopics → subject tests → 7 full mocks · 38 days · up to 8 h/day</div>
+<header class="hero"><div class="hl"><div class="kick">// GATE CS 2027 · SAI SATHVIK'S</div><h1><span class="g">GATE REVISION PLANNER</span></h1><div class="mu">24 days of first study + revision → subject tests → 6 full mocks · 38 days · up to 8 h/day</div>
 <div class="row" style="margin:12px 0 6px"><label class="mu">START <input type="date" id="sd"></label><button id="core">Core only</button><button id="ex">Expand all</button><button id="rs">Reset</button><button id="workbooks">Workbooks</button>
 <button id="pyqbook">PYQ Book</button></div><div id="bh" class="mu"></div></div><div id="ring"></div></header>
 <div hidden><i id="pb"></i><div id="st"></div><div id="blk"></div><div id="bh2"></div></div>
-<div id="tiles"></div><h3>SUBJECT MASTERY</h3><div id="subj"></div>
+<div id="tiles"></div><div class="box"><b style="color:var(--cy)">FIRST STUDY · DAYS 1–24</b><div style="margin:6px 0">5 h new material · 1½ h revision of familiar topics · 30 min aptitude · 30 min recall · 30 min buffer</div><div class="mu">D1–4 Cache, DMA and virtual memory · D5–9 Groups, recurrences and graphs · D10–13 Other pending topic · D14–24 Engineering Mathematics from basics</div></div><h3>SUBJECT MASTERY</h3><div id="subj"></div>
 <details class="mkbox" id="mk"><summary>📈 MOCK SCORE TRACKER</summary><div id="mkb"></div></details><details class="mkbox"><summary id="legacy"></summary><div class="box"><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="history"></pre><input id="oldcode" placeholder="Optional old Sync code"> <button id="importOld">Copy 55-day history</button> <a href="https://ssaisathvik.github.io/saisathvik_/" target="_blank" rel="noopener">Original planner</a></div></details>
 <div class="row" id="tabs"></div><div class="row" style="margin:10px 0"><button onclick="jumpDay(1)">Start at Day 1</button><input type="search" id="findTopic" aria-label="Find a subtopic" placeholder="Search all 320 subtopics" style="max-width:100%"><label class="mu"><input type="checkbox" id="showRepeats"> Include repeats</label><span class="mu" id="found"></span></div><div id="days"></div>
 <div class="box"><b>Reserve tests (use on spill / weak-subject days)</b><div id="res" class="mu" style="margin-top:6px"></div>
-<div class="mu">Complete the checklist within each timed block. Tag missed questions by concept, calculation or time. Core only hides starred extras. If a test is already done, use a fresh set from the same chapter.</div></div>
+<div class="mu">Use the checklist to guide each block. Carry unfinished lessons into the buffer. Tag missed questions by concept, calculation or time. Core only hides starred extras. Save timed tests on new material until after the lessons. If a test is already done, use a fresh set from the same chapter.</div></div>
 <div id="resourceModal">
   <div class="resource-head">
     <b id="resourceTitle">Study Resources</b>
@@ -110,7 +110,7 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
 </div>
 
 </main><script>
-const G=id=>"https://gateoverflow.in/exam/"+id,K="g38fresh1";
+const G=id=>"https://gateoverflow.in/exam/"+id,K="g38learn1";
 const P1=[
 ["C Programming","CProgramming_Workbook","Number rep & data types|Operators, precedence, side effects|Control flow, loops, switch|Storage classes & scope|Functions, recursion tracing|Pointers & arithmetic|Arrays, strings, 2D|Structs, unions, DMA","1361 C·T1;1362 C·T2;1363 C·T3"],
 ["Data Structures I","DataStructures_Workbook","Linked lists (single/double/circular)|Asymptotic notations|Loop time complexity|Stack: applications, expression eval|Queue, deque, circular queue","1389 DS·T1 Linked list;1390 DS·T2 Asymptotics;1391 DS·T3 Stack/Queue"],
@@ -167,7 +167,7 @@ if(d>=30&&d<=36)it2.push(it("Rapid-fire test (warm-up)",.75,1,G(RF[d-30])));
 D.push({n:d,ph:3,cn:"Repair cluster today (connected topics): "+CL[(d-29)%8],t:(dbl?"Double mock day · ":"Mock day · ")+"mocks "+(m-ks+1)+(ks>1?"–"+m:""),s:["Strategy: 15 min scan, easy-first, 2-mark/NAT pacing","Log marks per subject vs target","Weekly: compare score trend, pick weakest 3 subjects"],i:it2})}
 D.push({n:54,ph:3,t:"Final revision",s:["All formula sheets","Error log re-attempt","Weak subject PYQs","Aptitude formulas"],i:[it("Formula sheets · all subjects",2),it("Re-attempt entire error log",3),it("PYQs of 3 weakest subjects",3),it("Aptitude quick drills",1),it("Workbook answer-key skim of weak chapters",1)]});
 D.push({n:55,ph:3,t:"Light day · rest",s:["Skim error log only","Sleep early, no new topics"],i:[it("Error log skim",2),it("Formula sheet skim",1),it("Sleep ≥ 8 h, zero new material",0)]});
-let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||{fresh:1,plan:38,sd:"2026-12-30",c:{},core:0};
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}S=S||{fresh:2,plan:38,sd:"2026-12-30",c:{},core:0};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const col={1:"var(--p1)",2:"var(--p2)",3:"var(--p3)"},nm={1:"Learn + revise",2:"Subject/mixed",3:"Mocks / final"};let tab=0;
 const $=id=>document.getElementById(id),dt=n=>{const x=new Date(S.sd+"T00:00:00");x.setDate(x.getDate()+n-1);return x.toLocaleDateString(undefined,{day:"numeric",month:"short",weekday:"short"})};
@@ -202,16 +202,49 @@ const topics=[
 ["EM","Discrete distributions","Bernoulli trials, binomial probabilities, Poisson rates, means and variances","CN","Network foundations","Layering and switching, delays, error detection and MAC, Ethernet",1375],
 ["EM","Continuous distributions","Uniform intervals, exponential waiting times, standard normal conversion and symmetry","CN","IP and routing","CIDR and NAT, fragmentation, distance vector and link state",1376],
 ["EM","Maths consolidation","Redo a linear system, check a calculus boundary, choose the right distribution, close any pending lesson","OS","Concurrency and storage","Semaphores and synchronization, deadlock, file allocation and inodes",1387]];
-const pendingTests=[1384,1385,null,1388,1318,null,1319,null,1320,null,1322,1323,null,null,1336,1334,null,null,1335,null];
-const ga=["Ratios and percentages","Reading comprehension","Data interpretation","Spatial reasoning","Grammar and usage","Numerical reasoning","Logical deductions"];
+topics.splice(9,0,
+["X","Other topic · 1/4","Use Week Topics to name the unfinished chapter. Start with definitions and prerequisites","COA","Datapath and control","Control signals and the instruction cycle"],
+["X","Other topic · 2/4","Study the next section, building on yesterday’s examples","DL","Boolean minimisation","Boolean identities and K-maps"],
+["X","Other topic · 3/4","Learn the remaining methods and contrast the cases where each applies","OS","Synchronization","Critical sections, semaphores and deadlock"],
+["X","Other topic · 4/4","Finish uncovered lessons and practise the chapter without a timer","DM","Logic and sets","Quantifiers, functions, partial orders and lattices"]);
+const examples=[
+"Start with bytes, blocks, lines and locality. Draw a tiny cache and trace hits and misses for five addresses.",
+"Draw a CPU, controller and RAM. Trace one DMA transfer and compare bus cycles for burst and cycle stealing.",
+"Split a virtual address into page and offset. Translate it with a page table, then repeat with a TLB hit and miss.",
+"Trace the same reference string with three frames under FIFO, LRU and OPT. Explain each page fault.",
+"Build the addition table modulo 4. Check the group axioms, then find inverses, generators and subgroups.",
+"Start with a sequence and base cases. Solve one distinct-root and one repeated-root recurrence and verify the first terms.",
+"Expand a geometric series, shift indices, then extract a coefficient for a small counting problem.",
+"Draw a disconnected graph. Mark degrees, components, bridges and cut vertices. Check the degree sum.",
+"Find a maximum matching on a small bipartite graph. Colour an even cycle and an odd cycle and explain the difference.",
+"Work through two elementary examples with notes open. Label every step.",
+"Repeat yesterday’s example from memory and work through two variations.",
+"Compare two question types. Write down which clue tells you what method to use.",
+"Solve a short mixed set. Return to the lesson whenever a step is unclear.",
+"Start with matrix dimensions and multiplication. Row-reduce a matrix and track how each operation affects the determinant.",
+"Compare unique, infinite and inconsistent systems. Factor a small matrix as LU and solve by substitution.",
+"Find eigenvalues and eigenvectors of a 2 × 2 matrix. Verify Av = λv and check the trace and determinant.",
+"Compare left and right limits of a piecewise function. Test continuity and the slopes on both sides.",
+"Differentiate a polynomial and check critical points and endpoints. Verify the hypotheses of the mean value theorem.",
+"Start with basic antiderivatives. Work through substitution and parts, then check by differentiation.",
+"Build a probability tree from a two-box example. Compute a conditional probability and reverse it with Bayes’ theorem.",
+"Build a PMF from two coin tosses. Derive its CDF, expectation and variance. Compare mean, median and mode.",
+"Compare counts in fixed trials with counts per time interval. Find zero and at-least-one probabilities for both.",
+"Sketch three densities. Compute an interval probability, an exponential tail and a normal z-score.",
+"Finish any unlearned EM section first. Then work through one example each from algebra, calculus and probability."];
 topics.forEach(([s,t,l,r,u,v,id],j)=>{
- const f=j<4,a=ga[j%7],x=test(id);
- const i=[it("Learn · "+t+" — derive the rules and work two examples",f?1.5:2.5),it("Apply · "+t+" — "+(f?"5–7":"8–12")+" chapter PYQs, check every miss",f?1:1.5)];
- if(pendingTests[j]){const q=test(pendingTests[j]);i[1]={...q,h:i[1].h,t:q.t+" · use this block for relevant questions and corrections, or chapter PYQs"}}
- if(f)i.push(it("Other topic · "+["map prerequisites and start lesson 1","finish the next lesson and solve examples","finish remaining concepts and practise","timed PYQs and close gaps"][j],2.5));
- i.push(it("Revise · "+u+" — recall first, then use the workbook",f?.75:1.25),x,it("GA · "+a,.5),it("Error log · retry misses from 1, 3 and 7 days ago or today’s examples",.5));
- if(!f)i.push(it("Extra PYQs · weakest point from today’s test",.5,1));
- add(1,t+" + "+u,"Use the checklists below inside these hours. "+(f?"Other topic is your flexible block. Set its name in Week Topics.":"Keep one page of formulas per subject."),i,[group(s,t,l),group(r,u,v),group("GA","Daily practice",a)]);
+ const prior=[1,3,7].filter(k=>k<=j).map(k=>"D"+(j+1-k)).join(", ");
+ const i=[it("Lesson · "+l,2.5),it("Guided examples · "+examples[j],1.5),
+ it("Untimed practice · try 3–5 basic problems. Use a worked solution if stuck, then solve it again unaided.",1),
+ it("Revision only · "+u+" — "+v+". Recall from notes, then solve familiar workbook questions.",1.5),
+ it("GA · "+["Verbal ability","Quantitative aptitude","Analytical reasoning","Spatial reasoning"][j%4],.5),
+ it(prior?"Recall · "+prior+" — redo a basic example per day. Revisit the lesson if you cannot explain it.":"Recall · draw the cache from memory and explain the tag, index and offset.",.5),
+ it("Buffer · finish an unclear step or retry a missed revision question",.5,1)];
+ if(id&&j>=4&&j!==6&&j!==8&&j!==19){
+ const q=test(id);
+ i.splice(3,1,it("Revise familiar material · "+u+" — "+v,.25),{...q,t:q.t+" · familiar material only. Use the workbook instead if any part is new.",h:1.25});
+ }
+ add(1,t+" + "+u,"FIRST STUDY · 5 h for "+t+" including examples and practice. The checklist is a guide within these hours. Mark a new item only after solving a basic example unaided. No timed test on today’s new material.",i,[]);
 });
 const blocks=[
 ["C + DS",1364,2503,"Pointers and strings, structs and dynamic memory, tree traversals and heaps"],
@@ -224,9 +257,9 @@ const blocks=[
 ["OS + COA + DL",2460,0,"Page faults and TLB, cache and pipeline traces, sequential circuits"],
 ["CN + DBMS + TOC + CD",2459,0,"Routing and TCP, SQL and locks, automata and parsing"]];
 let bi=0,mi=0;
-for(let n=21;n<=36;n++){
- if(n>=24&&n%2===0){
- const x=test(GM[mi++]),focus=["Question selection and negative marks","DM and EM gaps","Code traces and complexity","Cache and paging arithmetic","Network and database errors","Time lost on long questions","Final attempt order"][mi-1];
+for(let n=25;n<=36;n++){
+ if(n%2===0){
+ const x=test(GM[mi++]),focus=["Question selection and negative marks","DM and EM gaps","Code traces and complexity","Cache and paging arithmetic","Network and database errors","Time lost and final attempt order"][mi-1];
  add(3,"Full mock "+mi+" · "+focus,"Sit at your exam time if known. Use an unseen official paper if this test is unavailable or already attempted.",[{...x,h:3,t:"GO Mock "+mi+" — timed paper"},it("Analysis · solve wrong and skipped questions without the key",2),it("Check guesses and solutions · log marks lost by concept, calculation or time",1),it("Repair · "+focus+" or the biggest actual loss",1.5),it("Record score and one change for the next paper",.5)],[group("X","Exam review","Enter score, mark uncertain answers, schedule retries")]);
  }else{
  const [title,a,b,l]=blocks[bi],ap=test(AP[bi++]);
@@ -241,7 +274,7 @@ const slots=[
  [5,1,3],[2,2,1],[6,7,7],[8,8,14,15],[10,17,15],[16,6],
  [9,10,8],[13,12,13],[14,14,15],[14,9],[12,3,3],[2,4],
  [4,20],[18,12,18],[19,11],[17,11],[5,10],[13],
- [21,21,21],[22,22],[22],[31,23],[27],[35,27],[23,33],[25,25],[29],[29]
+ [25,25,25],[25,27],[27],[29,29],[33],[33,33],[29,31],[31,31],[35],[35]
 ];
 // Schedule first-pass work at item level. The original text remains in SUBD.
 const firstPass={
@@ -258,6 +291,13 @@ const firstPass={
  "19.2":[2,5,9,13,16,1,6,7,8,10,11,12,3,14,4,15,17,18,19,20]
 };
 const gaNames=[];
+for(let i=0;i<18;i++)slots[i]=slots[i].map(n=>n>9?n+4:n);
+for(const k in firstPass)firstPass[k]=firstPass[k].map(n=>n>9?n+4:n);
+firstPass["11.1"]=[3,3,3,3,3,3,10,10,10,10,10];
+firstPass["1.0"]=[5,5,5,5,5,5,11,11,11,11,11,11,11];
+firstPass["12.1"]=[4,4,4,4,4,12,12,12,12,12,12,12];
+slots[15][1]=13;
+
 function place(s,days){
  let n=0;
  const parts=new Map();
@@ -279,13 +319,14 @@ oldDays.slice(0,28).forEach((day,i)=>day.sub.forEach((s,a)=>{
 }));
 place(["Data Structures",SUBD[19][1][1],[SUBD[19][1][2][0]]],[3]);
 const dist=SUBD[18][0][2][1][1][4];
-D[18].sub.unshift(["Eng Maths","Engineering Mathematics",[["Probability and statistics",[dist]]]]);
-D[19].sub.unshift(["Eng Maths","Engineering Mathematics",SUBD[18][0][2]]);
-D.slice(0,20).forEach(d=>{
- d.i.find(x=>x.t.startsWith("GA ·")).t="GA · "+gaNames[d.n];
- d.cn+=" Focus on "+topics[d.n-1][2]+".";
+D[22].sub.unshift(["Eng Maths","Engineering Mathematics",[["Probability and statistics",[dist]]]]);
+D[23].sub.unshift(["Eng Maths","Engineering Mathematics",SUBD[18][0][2]]);
+D.slice(0,24).forEach(d=>{
+ if(gaNames[d.n])d.i.find(x=>x.t.startsWith("GA ·")).t="GA · "+gaNames[d.n];
+ const lesson=subjects[topics[d.n-1][0]];
+ d.sub.sort((a,b)=>Number(b[0]===lesson)-Number(a[0]===lesson));
 });
-D.filter(d=>d.ph===3).forEach((d,j)=>d.sub=oldDays[j<7?28+j:53+j-7].sub);
+D.filter(d=>d.ph===3).forEach((d,j)=>d.sub=oldDays[j<6?28+j:53+j-6].sub);
 const unique=new Set(),ordered=[];
 D.forEach(d=>d.sub.forEach((s,a)=>{
  if(d.ph===3)return;
@@ -340,8 +381,8 @@ let tt=0,tn=0,mt=0,mn=0;D.forEach(d=>d.i.forEach((x,j)=>{const ck=S.c[d.n+"."+j]
 $("tiles").innerHTML=[["DAYS",D.filter(dn).length+"/38","--lm"],["HOURS",(+dh.toFixed(2))+"/"+all,"--cy"],["TESTS",tn+"/"+tt,"--am"],["MOCKS",mn+"/"+mt,"--mg"],["NEXT",fi?"Day "+fn:"Done","--vi"]].map(t=>`<div class="tile" style="--c:var(${t[2]})"><span>${t[0]}</span><b>${t[1]}</b></div>`).join("");
 const g={};for(const {d,a,s,groups} of ordered){const o=g[s[0]]??=[0,0];groups.forEach(([,items],b)=>items.forEach(([,c])=>{o[1]++;if(S.c[kk(d,a,b,c)])o[0]++}))}
 $("subj").innerHTML=Object.keys(SC).filter(k=>g[k]).map(k=>{const n=g[k][0],t=g[k][1],p=t?n/t*100:0;return `<div class="sj" style="--c:${SC[k]}"><b>${k}</b><div class="sb"><i style="width:${p}%"></i></div><span>${n}/${t} · ${Math.round(p)}%</span></div>`}).join("");
-const m=S.m||{},tg=S.tg||75,ks=Object.keys(m).map(Number).sort((a,b)=>a-b),pts=ks.map(k=>[(k-1)/6*300+10,90-Math.min(100,m[k])*.8]);
-$("mkb").innerHTML=`<div class="row">Target <input type="number" style="width:70px" value="${tg}" onchange="st2(this.value)"> / 100 <span class="mu">avg ${ks.length?(ks.reduce((a,k)=>a+m[k],0)/ks.length).toFixed(1):"–"} · best ${ks.length?Math.max(...ks.map(k=>m[k])):"–"} · logged ${ks.length}/7</span></div><svg viewBox="0 0 320 100" width="100%" height="110"><line x1="10" x2="310" y1="${90-tg*.8}" y2="${90-tg*.8}" stroke="#b6ff3b" stroke-dasharray="4 4"/><polyline fill="none" stroke="#ff3df0" stroke-width="2.5" points="${pts.map(p=>p.join(",")).join(" ")}" style="filter:drop-shadow(0 0 4px #ff3df0)"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#00e5ff"/>`).join("")}</svg><div class="mg">`+Array.from({length:7},(_,i)=>`<label>M${i+1}<input type="number" min="0" max="100" value="${m[i+1]??""}" onchange="sm(${i+1},this.value)"></label>`).join("")+`</div>`}
+const m=S.m||{},tg=S.tg||75,ks=Object.keys(m).map(Number).sort((a,b)=>a-b),pts=ks.map(k=>[(k-1)/5*300+10,90-Math.min(100,m[k])*.8]);
+$("mkb").innerHTML=`<div class="row">Target <input type="number" style="width:70px" value="${tg}" onchange="st2(this.value)"> / 100 <span class="mu">avg ${ks.length?(ks.reduce((a,k)=>a+m[k],0)/ks.length).toFixed(1):"–"} · best ${ks.length?Math.max(...ks.map(k=>m[k])):"–"} · logged ${ks.length}/6</span></div><svg viewBox="0 0 320 100" width="100%" height="110"><line x1="10" x2="310" y1="${90-tg*.8}" y2="${90-tg*.8}" stroke="#b6ff3b" stroke-dasharray="4 4"/><polyline fill="none" stroke="#ff3df0" stroke-width="2.5" points="${pts.map(p=>p.join(",")).join(" ")}" style="filter:drop-shadow(0 0 4px #ff3df0)"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#00e5ff"/>`).join("")}</svg><div class="mg">`+Array.from({length:6},(_,i)=>`<label>M${i+1}<input type="number" min="0" max="100" value="${m[i+1]??""}" onchange="sm(${i+1},this.value)"></label>`).join("")+`</div>`}
 function pend(d){const tasks=vis(d).map(x=>[x,d.n+"."+d.i.indexOf(x)]).filter(p=>!S.c[p[1]]),subs=[];
 d.sub.forEach((s,a)=>s[2].forEach((g,b)=>g[1].forEach((t,c)=>{const k=kk(d,a,b,c);if(!S.c[k])subs.push([s[0],g[0],t,k])})));return{d,tasks,subs}}
 const pendList=td=>D.filter(d=>d.n<td).map(pend).filter(p=>p.tasks.length||p.subs.length);
@@ -362,7 +403,7 @@ $("tabs").innerHTML=["All","Phase 1","Phase 2","Phase 3","Subtopics by subject",
 $("days").innerHTML=tab==5?pendView(td):tab==4?bySubj():D.filter(d=>!tab||d.ph==tab).map(d=>{const v=vis(d),ids=v.map(x=>d.i.indexOf(x)),k=ids.filter(j=>S.c[d.n+"."+j]).length,ks=keysOf(d),sk=ks.filter(x=>S.c[x]).length;
 return `<details data-d="${d.n}" class="${d.n==td?"today ":""}${k==v.length?"done":""}" style="--c:${col[d.ph]}" ${d.n==selectedDay||d.n==td?"open":""}><summary><b>Day ${d.n} · ${d.t}</b><span class="tag">${nm[d.ph]}</span><div class="mu">${dt(d.n)} · ${+hrs(d).toFixed(2)} h · ${k}/${v.length} tasks · ${sk}/${ks.length} subtopics</div></summary><div class="in">${d.cn?"<div class='mu' style='margin:0 0 6px'>🔗 "+d.cn+"</div>":""}`+
 v.map((x,j)=>`<label class="it ${x.o?"opt":""}"><input type="checkbox" ${S.c[d.n+"."+ids[j]]?"checked":""} onchange="tg('${d.n}.${ids[j]}',this.checked)"><span>${x.o?"⭐ ":""}${x.l?`<a href="${x.l}" target="_blank" rel="noopener">${x.t}</a>`:x.t} <span class="mu">${x.h?x.h+" h":""}</span></span></label>`).join("")+
-d.sub.map((_,a)=>one(d,a,0)).join("")+`</div></details>`}).join("");
+d.sub.map(([name],a)=>(d.ph===1?'<div class="mu" style="margin-top:12px;color:var(--cy)">'+(name===subjects[topics[d.n-1][0]]&&!(d.n===4&&a===0)?"FIRST STUDY":name==="Aptitude"?"APTITUDE":"REVISION")+'</div>':"")+one(d,a,0)).join("")+`</div></details>`}).join("");
 $("res").innerHTML=RES;dash(td,fi,fn,dh,all)}
 function tg(k,v){if(v)S.c[k]=1;else delete S.c[k];save();const id=e=>e.id||e.dataset.d||(e.querySelector("summary b")||{}).textContent,o=new Set([...document.querySelectorAll("details[open]")].map(id));render();document.querySelectorAll("details").forEach(e=>e.open=o.has(id(e)))}
 $("sd").onchange=e=>{S.sd=e.target.value;save();render()};$("ex").onclick=()=>{const ds=[...document.querySelectorAll("#days details")],o=ds.every(e=>!e.open);ds.forEach(e=>e.open=o)};$("core").onclick=()=>{S.core=S.core?0:1;save();render()};$("rs").onclick=()=>{if(confirm("Clear all progress?")){S.c={};save();render()}};
@@ -485,7 +526,7 @@ $("res").after(reserve);
 render();
 /* Cross-device sync patch. Paste inside your existing script block. */
 (function(){
-const K="g38fresh1",T="g38freshTok",I="g38freshId",TS="g38freshTs",F="gate38fresh.json";
+const K="g38learn1",T="g38learnTok",I="g38learnId",TS="g38learnTs",F="gate38learn.json";
 const _si=Storage.prototype.setItem;let timer;
 const H=()=>({Authorization:"Bearer "+localStorage.getItem(T),Accept:"application/vnd.github+json"});
 /* stamp every progress save; auto-push to the cloud if a token is set */
@@ -526,7 +567,7 @@ const q=id=>document.getElementById(id);
 b.onclick=()=>{m.style.display="flex";q("sy-k").value=localStorage.getItem(T)||"";msg(localStorage.getItem(T)?"cloud sync is ON":"cloud sync is OFF")};
 q("sy-x").onclick=()=>m.style.display="none";
 q("sy-c").onclick=async()=>{const c=enc();try{await navigator.clipboard.writeText(c);msg("code copied")}catch(e){q("sy-t").value=c;q("sy-t").select();msg("copy it from the box")}};
-q("sy-l").onclick=()=>{try{const t=dec(q("sy-t").value);if(JSON.parse(t)?.fresh!==1){msg("Use the 55-day history panel for old codes");return}_si.call(localStorage,K,t);_si.call(localStorage,TS,String(Date.now()));location.reload()}catch(e){msg("invalid code")}};
+q("sy-l").onclick=()=>{try{const t=dec(q("sy-t").value);if(JSON.parse(t)?.fresh!==2){msg("Use the 55-day history panel for old codes");return}_si.call(localStorage,K,t);_si.call(localStorage,TS,String(Date.now()));location.reload()}catch(e){msg("invalid code")}};
 q("sy-s").onclick=async()=>{const v=q("sy-k").value.trim();if(!v)return;_si.call(localStorage,T,v);localStorage.removeItem(I);msg("connecting...");
  try{const id=await findId();if(id)pull(false);else push()}catch(e){msg("connect failed: "+e.message)}};
 q("sy-p").onclick=push;q("sy-g").onclick=()=>pull(false);
@@ -583,7 +624,7 @@ function an(){const e=document.getElementById("anb");if(!e)return;S.tr=S.tr||{};
   tt.map((t,i)=>{const p=ok(t),pc=p.g/p.t*100,x=28+i*24,hh=Math.max(0,Math.min(100,pc))*1.3;return `<rect x="${x}" y="${140-hh}" width="16" height="${hh}" rx="3" fill="${col(pc,tg)}" style="filter:drop-shadow(0 0 4px ${col(pc,tg)})"><title>${t.name}: ${p.g}/${p.t} (${pc.toFixed(1)}%)</title></rect><text x="${x+8}" y="${140-hh-3}" text-anchor="middle" fill="#e8f0ff" font-size="8">${Math.round(pc)}</text><text transform="translate(${x+10},150) rotate(60)" fill="#8190b3" font-size="9">${lab(t)}</text>`}).join("")+`</svg></div>`}
  else h+=`<div class="mu">No marks entered for the selected test types yet.</div>`;
  const mt=T.filter(t=>t.k=="Mocks");const mp=mt.map((t,i)=>({i,p:ok(t)})).filter(x=>x.p);
- if(mp.length>1){const pts=mp.map(x=>[10+x.i/6*300,90-Math.max(0,Math.min(100,x.p.g/x.p.t*100))*.8]);
+ if(mp.length>1){const pts=mp.map(x=>[10+x.i/5*300,90-Math.max(0,Math.min(100,x.p.g/x.p.t*100))*.8]);
   h+=`<div class="an-h">MOCK TREND (% of total marks)</div><svg viewBox="0 0 320 100" width="100%" height="110"><line x1="10" x2="310" y1="${90-tg*.8}" y2="${90-tg*.8}" stroke="#b6ff3b" stroke-dasharray="4 4"/><polyline fill="none" stroke="#ff3df0" stroke-width="2.5" points="${pts.map(p=>p.join(",")).join(" ")}" style="filter:drop-shadow(0 0 4px #ff3df0)"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#00e5ff"/>`).join("")}</svg>`}
  h+=`<div class="an-h">ENTER MARKS</div><div class="an-c"><select onchange="anE(this.value)" style="background:#0a1020;color:#e8f0ff;border:1px solid #28386d;border-radius:10px;padding:6px">`+KINDS.map(k=>`<option value="${k}" ${k==ek?"selected":""}>${KN[k]}</option>`).join("")+`</select><span class="mu">format: marks/total, e.g. 18.33/25 (negative marks allowed)</span></div>`;
  h+=T.filter(t=>t.k==ek).map(t=>{const v=S.tr[t.key]||"",bad=v&&!pv(v);return `<div class="an-i"><span>D${t.d} \u00b7 ${t.name}</span><input value="${v}" placeholder="got/total" ${bad?'style="border-color:#ff4d6d"':""} onchange="anI('${t.key}',this.value)"></div>`}).join("");
