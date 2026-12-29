@@ -86,14 +86,14 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
 }
 
 </style></head><body><main>
-<header class="hero"><div class="hl"><div class="kick">// GATE CS 2027 · SAI SATHVIK'S</div><h1><span class="g">GATE REVISION PLANNER</span></h1><div class="mu">24 days of first study + revision → subject tests → 6 full mocks · 38 days · up to 8 h/day</div>
+<header class="hero"><div class="hl"><div class="kick">// GATE CS 2027 · SAI SATHVIK'S</div><h1><span class="g">GATE REVISION PLANNER</span></h1><div class="mu">54 topic tests · 35 subject tests · 6 full mocks · 38 days · up to 8 h/day</div>
 <div class="row" style="margin:12px 0 6px"><label class="mu">START <input type="date" id="sd"></label><button id="core">Core only</button><button id="ex">Expand all</button><button id="rs">Reset</button><button id="workbooks">Workbooks</button>
 <button id="pyqbook">PYQ Book</button></div><div id="bh" class="mu"></div></div><div id="ring"></div></header>
 <div hidden><i id="pb"></i><div id="st"></div><div id="blk"></div><div id="bh2"></div></div>
-<div id="tiles"></div><div class="box"><b style="color:var(--cy)">FIRST STUDY · DAYS 1–24</b><div style="margin:6px 0">5 h new material · 1½ h revision of familiar topics · 30 min aptitude · 30 min recall · 30 min buffer</div><div class="mu">D1–4 Cache, DMA and virtual memory · D5–9 Groups, recurrences and graphs · D10–13 Other pending topic · D14–24 Engineering Mathematics from basics</div></div><h3>SUBJECT MASTERY</h3><div id="subj"></div>
+<div id="tiles"></div><div class="box"><b style="color:var(--cy)">FIRST STUDY · DAYS 1–24</b><div style="margin:6px 0">4 h first study · 4 h tests, corrections and recall · 75 min per topic test · 2 h per subject test, including review</div><div class="mu">D1–4 Cache, DMA and virtual memory · D5–9 Groups, recurrences and graphs · D10–13 Other pending topic · D14–24 Engineering Mathematics from basics</div></div><details class="mkbox" id="indexAll"><summary>ALL TESTS · 54 topic + 35 subject</summary><div id="testIndex"></div></details><h3>SUBJECT MASTERY</h3><div id="subj"></div>
 <details class="mkbox" id="mk"><summary>📈 MOCK SCORE TRACKER</summary><div id="mkb"></div></details><details class="mkbox"><summary id="legacy"></summary><div class="box"><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="history"></pre><input id="oldcode" placeholder="Optional old Sync code"> <button id="importOld">Copy 55-day history</button> <a href="https://ssaisathvik.github.io/saisathvik_/" target="_blank" rel="noopener">Original planner</a></div></details>
 <div class="row" id="tabs"></div><div class="row" style="margin:10px 0"><button onclick="jumpDay(1)">Start at Day 1</button><input type="search" id="findTopic" aria-label="Find a subtopic" placeholder="Search all 320 subtopics" style="max-width:100%"><label class="mu"><input type="checkbox" id="showRepeats"> Include repeats</label><span class="mu" id="found"></span></div><div id="days"></div>
-<div class="box"><b>Reserve tests (use on spill / weak-subject days)</b><div id="res" class="mu" style="margin-top:6px"></div>
+<div class="box"><b>Original test library</b><div id="res" class="mu" style="margin-top:6px"></div>
 <div class="mu">Use the checklist to guide each block. Carry unfinished lessons into the buffer. Tag missed questions by concept, calculation or time. Core only hides starred extras. Save timed tests on new material until after the lessons. If a test is already done, use a fresh set from the same chapter.</div></div>
 <div id="resourceModal">
   <div class="resource-head">
@@ -132,7 +132,7 @@ const P1=[
 ["Eng Maths II","EM_WorkBook_2026_GFG","Random variables, expectation, variance|Binomial, Poisson, normal, exponential|Limits, continuity, differentiability|Maxima/minima, definite integrals|Series, Taylor, mean value theorem","1335 EM·Prob T4;1336 EM·Calculus T5"]];
 const P2=[["C + DS","1364|C·S1|2;1365|C·S2|2;2503|DS·S1|2"],["DS + Algorithms","2504|DS·S2|2;2494|Algo·S1|2;2493|Algo·S2|2"],["Mixed 4 + TOC","2461|Mixed 4 (C+DSA)|4.5;1372|TOC·S1|2"],["TOC + Compiler","1374|TOC·S2|2;2522|CD·S1|2;2572|CD·S2|2"],["DM + EM","1327|DM·S1|2;1328|DM·S2|2;1337|EM·S1|2"],["EM + Mixed 1 + DL","1338|EM·S2|2;1340|Mixed 1 (DM+EM)|4.5;1344|DL·S1|2"],["DL + COA","1345|DL·S2|2;2544|COA·S1|2;2543|COA·S2|2"],["OS + Mixed 3","2496|OS·S1|2;2502|OS·S2|2;2460|Mixed 3 (OS+COA+DL)|4.5"],["CN + DBMS","2488|CN·S1|2;2489|CN·S2|2;1354|DB·S1|2"],["DBMS + Mixed 2","1355|DB·S2|2;2459|Mixed 2 (CN+DB+TOC+CD)|4.5"]];
 const AP=[2465,2464,2471,2472,2473,2474,2475,2476,2477,2483],RF=[2532,2534,2531,2538,2550,2552,2560],GM=[1416,1417,1420,1419,1421,2443,2444,2445,2446,2447,2448,2449,2450,2451,2453,2454,2455];
-const RES="S3 tests: DM 1329 · EM 1339 · DL 1347 · DB 1356 · C 1366 · DS 2505 · Algo 2495 · TOC 2467 · COA 2542 · OS 2499 · CN 2492".replace(/(\d{4})/g,'<a href="https://gateoverflow.in/exam/$1" target="_blank">$1</a>');
+const RES="Scheduled S3 tests · DM 1329 · EM 1339 · DL 1347 · DB 1356 · C 1366 · DS 2505 · Algo 2495 · TOC 2467 · COA 2542 · OS 2499 · CN 2492".replace(/(\d{4})/g,'<a href="https://gateoverflow.in/exam/$1" target="_blank">$1</a>');
 const D=[],it=(t,h,o,l,c)=>({t,h,o,l,c});
 const P1X=[
 ["Number systems & data representation","DL + CProgramming + COA workbooks","Binary, octal, hex, complements|IEEE 754 float (DL ↔ C float/int casts)|C data types, overflow, bitwise ops|Operator precedence & side effects|ISA types, instruction formats, addressing modes","1341 DL·T1 Number sys/Boolean;1361 C·T1 Number rep/operators;1382 COA·T1 Basics/Addressing","DL → C → COA: same bits seen as hardware, language and ISA"],
@@ -327,6 +327,82 @@ D.slice(0,24).forEach(d=>{
  d.sub.sort((a,b)=>Number(b[0]===lesson)-Number(a[0]===lesson));
 });
 D.filter(d=>d.ph===3).forEach((d,j)=>d.sub=oldDays[j<6?28+j:53+j-6].sub);
+// Reuse the original test IDs so progress can follow each paper across dates.
+const previousTasks=D.map(d=>d.i);
+const extra=[["DM",1329],["EM",1339],["DL",1347],["DB",1356],["C",1366],["DS",2505],["Algo",2495],["TOC",2467],["COA",2542],["OS",2499],["CN",2492]];
+for(const [name,id] of extra)testsById[id]=it(name+"·S3 — timed test + analysis",2,0,G(id));
+const papers=[
+ [1361,1341],[1362,1384],[1382,1385,1363],[1386,1390],
+ [1388,1316,1389],[1318,1391,1342],[2375,2376],[1319,1364],
+ [2377,1343,2486],[1320,1383,2378],[1413,2544],[1387,1344],
+ [1317,2494],[1414,1349,1350],[1367,1368,1352],[1369,1327],
+ [1322,1370,1371],[1323,2400,1379],[1380,1381,1353],[1336,1333,1348],
+ [1334,2496],[1351,1375],[1376,1377,1415],[1378,1335],
+ [2503,1354,1372,1365],[2543],[1337,2488,2522,1345],[1328],
+ [2504,1355,2493,1366],[2502],[1374,1338,2489,2542],[2505],
+ [2572,1347,1329,1356],[2495],[2467,2499,1339],[2492]];
+const kind=x=>/·S[123]\b/.test(x.t)?"Subject":/^GO Mock/.test(x.t)?"Mocks":/^Aptitude test/.test(x.t)?"Aptitude":"Topic";
+let aptNo=0;
+papers.forEach((ids,j)=>{
+ const d=D[j],ps=ids.map(id=>{const x=test(id);x.t=x.t.replace("()","").replace(/\s+—/," —");return x});
+ const names=ps.map(x=>x.t.startsWith("EM·")?x.t.split(" —")[0]:x.t.split(" —")[0].split(" ")[0]).join(" · ");
+ if(j<24){
+  const [lecture,examples,practice]=d.i;
+  d.i=[{...lecture,h:2},{...examples,h:1.25},{...practice,h:.75},...ps];
+  const slack=8-d.i.reduce((n,x)=>n+x.h,0);
+  if(slack>=.75&&aptNo<AP.length)d.i.push(test(AP[aptNo++]));
+  const left=8-d.i.reduce((n,x)=>n+x.h,0);
+  if(left)d.i.push(it("Recall · "+(gaNames[d.n]||"aptitude")+" and revisit earlier mistakes",left,1));
+  d.t=topics[j][1]+" + "+names;
+  d.cn="First study · 4 h including worked examples and untimed practice. Review earlier chapters through the tests below. Their time includes corrections. Use the checklist as a reference within these hours.";
+ }else if(d.ph===3){
+  d.i=[...d.i.slice(0,3),...ps];
+  d.t="Full mock "+((j+1-24)/2)+" + "+names;
+  d.cn="3 h paper · 3 h analysis · 2 h subject test with review. Take a break before the separate subject test.";
+ }else{
+  d.i=ps;d.t=names;
+  d.cn="Each subject block includes the test and corrections. Work in two sessions. Use the checklists to revisit errors.";
+  if(ps.length===3)d.i.push(it("Buffer · retry the hardest questions from earlier papers",2,1));
+ }
+});
+// Carry over only the same linked test or unchanged task, never a reused slot.
+if(!S.allPapers){
+ const c={},tr={},links=new Map();
+ D.forEach(d=>d.i.forEach((x,j)=>{if(x.l)links.set(x.l,d.n+"."+j)}));
+ for(const [k,v] of Object.entries(S.c||{}))if(k.includes(".s"))c[k]=v;
+ previousTasks.forEach((items,i)=>items.forEach((x,j)=>{
+  const old=(i+1)+"."+j,n=D[i].i.findIndex(y=>y.t===x.t);
+  const k=x.l?links.get(x.l):n<0?null:(i+1)+"."+n;
+  if(!k)return;
+  if(S.c?.[old])c[k]=1;
+  if(S.tr?.[old]!=null)tr[k]=S.tr[old];
+ }));
+ S.c=c;S.tr=tr;S.allPapers=true;
+ try{if(localStorage.getItem(K)){if(!localStorage.getItem(K+"-before89"))localStorage.setItem(K+"-before89",localStorage.getItem(K));save()}}catch{}
+}
+function testDirectory(){
+ const list=[];
+ D.forEach(d=>d.i.forEach((x,i)=>{if(x.l&&["Topic","Subject"].includes(kind(x)))list.push({d,x,key:d.n+"."+i})}));
+ $("testIndex").innerHTML=["Topic","S1","S2","S3"].map(label=>{
+ const rows=list.filter(({x})=>label==="Topic"?kind(x)==="Topic":x.t.includes("·"+label));
+ return '<details><summary>'+label+' tests · '+rows.filter(r=>S.c[r.key]).length+' / '+rows.length+'</summary>'+rows.map(({d,x,key})=>'<div class="row" style="margin:8px"><button onclick="jumpDay('+d.n+')">Day '+d.n+' · '+dt(d.n)+'</button><a target="_blank" rel="noopener" href="'+x.l+'">'+safeText(x.t.split(" —")[0])+'</a>'+(S.c[key]?' ✓':'')+'</div>').join("")+'</details>';
+ }).join("");
+}
+
+// Align subject review lists with their scheduled papers while keeping saved checkbox IDs.
+const reviewIds=new Map(),reviewPool=[];
+for(const d of D.filter(d=>d.ph===2)){
+ d.sub.forEach((s,a)=>{reviewIds.set(s,d.n+".s"+a);reviewPool.push(s)});
+ d.sub=[];
+}
+const seenReviews={};
+for(const s of reviewPool){
+ const name=s[0], match=Object.keys(subjects).find(k=>subjects[k]===name);
+ const code=match==="A"?"Algo":match;
+ const days=D.filter(d=>d.ph===2&&d.i.some(x=>x.t.startsWith(code+"·S")));
+ const i=seenReviews[name]||0;seenReviews[name]=i+1;
+ (days[i]||days[0]||D[24]).sub.push(s);
+}
 const unique=new Set(),ordered=[];
 D.forEach(d=>d.sub.forEach((s,a)=>{
  if(d.ph===3)return;
@@ -342,7 +418,7 @@ D.forEach(d=>d.sub.forEach((s,a)=>{
  }
  ordered.push({d,a,s,groups});
 }));
-const kk=(d,a,b,c)=>d.n+".s"+a+"_"+b+"_"+c,keysOf=d=>d.sub.flatMap((s,a)=>s[2].flatMap((g,b)=>g[1].map((_,c)=>kk(d,a,b,c))));
+const kk=(d,a,b,c)=>(d.ph===2&&D.includes(d)?reviewIds.get(d.sub[a]):d.n+".s"+a)+"_"+b+"_"+c,keysOf=d=>d.sub.flatMap((s,a)=>s[2].flatMap((g,b)=>g[1].map((_,c)=>kk(d,a,b,c))));
 const one=(d,a,h)=>{const s=d.sub[a];return `<div class="sc"><h4>${h?"Day "+d.n+" · "+s[1]:s[0]+(s[1]?" · "+s[1]:"")}</h4>`+s[2].map((g,b)=>(g[0]?`<h5>${g[0]}</h5>`:"")+g[1].map((t,c)=>{const k=kk(d,a,b,c);return `<label><input type="checkbox" ${S.c[k]?"checked":""} onchange="tg('${k}',this.checked)">${safeText(t)}</label>`}).join("")).join("")+"</div>"};
 let query="",repeats=false;
 const safeText=t=>t.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
@@ -377,7 +453,7 @@ const SC={"Aptitude":"#ffb020","C Programming":"#00e5ff","Data Structures":"#b6f
 const sm=(k,v)=>{S.m=S.m||{};if(v==="")delete S.m[k];else S.m[k]=+v;save();render()},st2=v=>{S.tg=+v;save();render()};
 function dash(td,fi,fn,dh,all){const pct=all?dh/all:0,C=2*Math.PI*60;
 $("ring").innerHTML=`<svg viewBox="0 0 150 150" width="150" height="150"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00e5ff"/><stop offset="1" stop-color="#ff3df0"/></linearGradient></defs><circle cx="75" cy="75" r="60" fill="none" stroke="#1b2748" stroke-width="12"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#gr)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 75 75)" style="filter:drop-shadow(0 0 6px #00e5ff)"/><text x="75" y="76" text-anchor="middle" fill="#e8f0ff" font-size="28" font-weight="800" font-family="ui-monospace,monospace">${Math.round(pct*100)}%</text><text x="75" y="95" text-anchor="middle" fill="#8190b3" font-size="11" font-family="ui-monospace,monospace">COMPLETE</text></svg>`;
-let tt=0,tn=0,mt=0,mn=0;D.forEach(d=>d.i.forEach((x,j)=>{const ck=S.c[d.n+"."+j];if(d.ph==3&&/Mock|Official GATE/.test(x.t)){mt++;if(ck)mn++}else if(x.l&&d.ph!==3){tt++;if(ck)tn++}}));
+let tt=0,tn=0,mt=0,mn=0;D.forEach(d=>d.i.forEach((x,j)=>{const ck=S.c[d.n+"."+j];if(d.ph==3&&/Mock|Official GATE/.test(x.t)){mt++;if(ck)mn++}else if(x.l){tt++;if(ck)tn++}}));
 $("tiles").innerHTML=[["DAYS",D.filter(dn).length+"/38","--lm"],["HOURS",(+dh.toFixed(2))+"/"+all,"--cy"],["TESTS",tn+"/"+tt,"--am"],["MOCKS",mn+"/"+mt,"--mg"],["NEXT",fi?"Day "+fn:"Done","--vi"]].map(t=>`<div class="tile" style="--c:var(${t[2]})"><span>${t[0]}</span><b>${t[1]}</b></div>`).join("");
 const g={};for(const {d,a,s,groups} of ordered){const o=g[s[0]]??=[0,0];groups.forEach(([,items],b)=>items.forEach(([,c])=>{o[1]++;if(S.c[kk(d,a,b,c)])o[0]++}))}
 $("subj").innerHTML=Object.keys(SC).filter(k=>g[k]).map(k=>{const n=g[k][0],t=g[k][1],p=t?n/t*100:0;return `<div class="sj" style="--c:${SC[k]}"><b>${k}</b><div class="sb"><i style="width:${p}%"></i></div><span>${n}/${t} · ${Math.round(p)}%</span></div>`}).join("");
@@ -393,7 +469,7 @@ return L.map(({d,tasks,subs})=>{let last="";
 const th=tasks.map(([x,k])=>`<label class="it ${x.o?"opt":""}">${box(k)}<span>${x.o?"⭐ ":""}${x.l?`<a href="${x.l}" target="_blank" rel="noopener">${x.t}</a>`:x.t} <span class="mu">${x.h?x.h+" h":""}</span></span></label>`).join("");
 const sh=subs.map(([sj,g,t,k])=>{const h=sj+(g?" · "+g:""),hd=h!=last?`<h5>${h}</h5>`:"";last=h;return hd+`<label>${box(k)}${t}</label>`}).join("");
 return `<details data-d="p${d.n}" style="--c:${col[d.ph]}"><summary><b>Day ${d.n} · ${d.t}</b><span class="tag">${nm[d.ph]}</span><div class="mu">${dt(d.n)} · ${tasks.reduce((a,p)=>a+p[0].h,0).toFixed(1)} h left · ${tasks.length} tasks · ${subs.length} subtopics pending</div></summary><div class="in">${th}${sh?`<div class="sc">${sh}</div>`:""}</div></details>`}).join("")}
-function render(){$("found").textContent="";const td=Math.floor((new Date(new Date().toDateString())-new Date(S.sd+"T00:00:00"))/864e5)+1;
+function render(){testDirectory();$("found").textContent="";const td=Math.floor((new Date(new Date().toDateString())-new Date(S.sd+"T00:00:00"))/864e5)+1;
 $("sd").value=S.sd;$("core").className=S.core?"on":"";
 let tot=0,dh=0,all=0;D.forEach(d=>{vis(d).forEach(x=>{all+=x.h;if(S.c[d.n+"."+d.i.indexOf(x)])dh+=x.h})});
 const fi=D.find(d=>!dn(d)),fn=fi?fi.n:39,beh=td>0?Math.max(0,Math.min(td,39)-fn):0;
@@ -608,7 +684,7 @@ function tests(){const a=[];D.forEach(d=>d.i.forEach((x,j)=>{const t=x.t||"";let
  if(d.ph==3&&(m=/^(GO Mock \d+|Official GATE CS paper #\d+)/.exec(t))){k="Mocks";sj="Mocks";nm=m[1]}
  else if(/^Mixed/.test(t)){k="Mixed";sj="Mixed";nm=t.replace(/ \u2014 .*$/,"")}
  else if(/^Aptitude test/.test(t)){k="Aptitude";sj="Aptitude";nm=t.replace(/ \(.*$/,"")}
- else if((m=/^([A-Za-z]+)\u00b7/.exec(t))&&(d.ph==1||d.ph==2)){k=d.ph==1?"Topic":"Subject";sj=SB[m[1]]||m[1];nm=t.replace(/ \u2014 .*$/,"")}
+ else if((m=/^([A-Za-z]+)\u00b7/.exec(t)) ){k=kind(x);sj=SB[m[1]]||m[1];nm=t.replace(/ \u2014 .*$/,"")}
  if(k)a.push({key:d.n+"."+j,d:d.n,k,sj,name:nm})}));return a}
 const lab=t=>t.sj=="Mocks"?"M"+(t.name.match(/(\d+)$/)||[0,"?"])[1]:t.sj=="Mixed"?"Mx"+(t.name.match(/\d+/)||[""])[0]:t.sj=="Aptitude"?"Ap"+(t.name.match(/\d+/)||[""])[0]:(t.name.match(/^\S+(?: T\d)?/)||[t.name])[0];
 function an(){const e=document.getElementById("anb");if(!e)return;S.tr=S.tr||{};const tg=S.tg2||75,T=tests(),ok=t=>pv(S.tr[t.key]);
