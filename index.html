@@ -91,7 +91,7 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
 <button id="pyqbook">PYQ Book</button></div><div id="bh" class="mu"></div></div><div id="ring"></div></header>
 <div hidden><i id="pb"></i><div id="st"></div><div id="blk"></div><div id="bh2"></div></div>
 <div id="tiles"></div><h3>SUBJECT MASTERY</h3><div id="subj"></div>
-<details class="mkbox" id="mk"><summary>📈 MOCK SCORE TRACKER</summary><div id="mkb"></div></details><details class="mkbox"><summary id="legacy"></summary><div class="box"><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="history"></pre><input id="oldcode" placeholder="Optional old Sync code"> <button id="importOld">Copy 55-day progress</button> <a href="https://ssaisathvik.github.io/saisathvik_/" target="_blank" rel="noopener">Original planner</a></div></details>
+<details class="mkbox" id="mk"><summary>📈 MOCK SCORE TRACKER</summary><div id="mkb"></div></details><details class="mkbox"><summary id="legacy"></summary><div class="box"><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="history"></pre><input id="oldcode" placeholder="Optional old Sync code"> <button id="importOld">Copy 55-day history</button> <a href="https://ssaisathvik.github.io/saisathvik_/" target="_blank" rel="noopener">Original planner</a></div></details>
 <div class="row" id="tabs"></div><div id="days"></div>
 <div class="box"><b>Reserve tests (use on spill / weak-subject days)</b><div id="res" class="mu" style="margin-top:6px"></div>
 <div class="mu">Complete the checklist within each timed block. Tag missed questions by concept, calculation or time. Core only hides starred extras. If a test is already done, use a fresh set from the same chapter.</div></div>
@@ -382,11 +382,18 @@ document.addEventListener("keydown", e => {
   }
 });
 
-function restoreTicks(c){
- for(const d of D)for(const k of keysOf(d))if(c[k.slice(9)])S.c[k]=1;
- S.originalTopics=true
+// One-time cleanup of ticks added automatically by the earlier import.
+if(!S.manualChecks){
+ const imported=S.archive?.c||{};
+ D.forEach(d=>{
+  for(const k of keysOf(d))if(imported[k.slice(9)])delete S.c[k];
+  d.i.forEach((x,j)=>{if(x.key&&imported[x.key])delete S.c[d.n+"."+j]});
+ });
+ S.manualChecks=true;
+ if(S.archive)save()
 }
 function migrate(old){
+ S.manualChecks=true;
  if(!old?.c||old.plan)throw Error("Expected a 55-day planner code");
  S.archive={c:old.c,m:old.m||{},tr:old.tr||{},wk:old.wk||{},sd:old.sd};
  S.tr??={}; S.m??={};let count=0;
@@ -395,29 +402,29 @@ function migrate(old){
  D.forEach(d=>d.i.forEach((x,j)=>{
  if(!x.key)return;
  const k=d.n+"."+j,v=old.tr?.[x.key];
- if(old.c[x.key]){S.c[k]=1;count++}
+ if(old.c[x.key])count++
  if(typeof v==="string"&&/^[0-9. /-]+$/.test(v))S.tr[k]??=v;
  }));
- S.copied=count;restoreTicks(old.c);save()
+ S.copied=count;save()
 }
 try{let old=JSON.parse(localStorage.getItem("g55v1"));if(!localStorage.getItem(K)&&old?.c)migrate(old)}catch{}
-if(!S.originalTopics){restoreTicks(S.archive?.c||{});if(S.archive)save()}
+
 function historyView(){
  const o=S.archive;
- $("legacy").textContent=o?"55-day history · "+S.copied+" matching tests copied":"Import 55-day progress";
+ $("legacy").textContent=o?"55-day history · "+S.copied+" matching past tests":"Import 55-day progress";
  let lines=[];
  if(o){
- lines.push("Original start · "+o.sd,"Matching test ticks and marks were copied. Other history is kept here. Original subtopic ticks are included.");
+ lines.push("Original start · "+o.sd,"Previous scores and activity are for reference. Only you mark items complete on this plan.");
  for(let [n,t] of Object.entries(o.wk))lines.push("Week "+n+" · "+t);
  for(let [n,t] of Object.entries(o.m))lines.push("Mock "+n+" · "+t);
  oldDays.forEach(d=>{
- const line=(k,t)=>{if(o.c[k]||o.tr[k])lines.push("D"+d.n+" "+(o.c[k]?"✓ ":"")+t+" "+(o.tr[k]||""))};
+ const line=(k,t)=>{if(o.c[k]||o.tr[k])lines.push("D"+d.n+" "+(o.c[k]?"Previously recorded · ":"")+t+" "+(o.tr[k]||""))};
  d.i.forEach((x,j)=>line(d.n+"."+j,x.t));
  d.sub.forEach((s,a)=>s[2].forEach((g,b)=>g[1].forEach((t,c)=>line(kk(d,a,b,c),t))));
  })}
  $("history").textContent=lines.join("\n")||"Open the original planner in the same browser or paste its Sync code here.";
 }
-$("importOld").onclick=()=>{try{const code=$("oldcode").value.trim();const old=JSON.parse(code?decodeURIComponent(escape(atob(code))):localStorage.getItem("g55v1"));if(!old?.c||old.plan)throw Error();if(S.archive&&!confirm("Refresh the old history and merge matching test progress?"))return;migrate(old);location.reload()}catch{alert("No valid 55-day data found. Paste the old planner’s Sync code.")}};
+$("importOld").onclick=()=>{try{const code=$("oldcode").value.trim();const old=JSON.parse(code?decodeURIComponent(escape(atob(code))):localStorage.getItem("g55v1"));if(!old?.c||old.plan)throw Error();if(S.archive&&!confirm("Refresh the old history and merge matching scores?"))return;migrate(old);location.reload()}catch{alert("No valid 55-day data found. Paste the old planner’s Sync code.")}};
 historyView();
 const reserve=document.createElement("details");
 reserve.innerHTML="<summary>All original test links · use as replacements</summary>";
