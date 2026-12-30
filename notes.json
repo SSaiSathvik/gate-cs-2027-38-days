@@ -1,0 +1,14 @@
+---
+layout: null
+---
+[
+{% assign emitted = false %}
+{% for file in site.static_files %}
+  {% assign prefix = file.path | slice: 0, 7 %}
+  {% assign ext = file.extname | downcase %}
+  {% if prefix == '/notes/' and ext == '.pdf' %}
+    {% if emitted %},{% endif %}{{ file.path | jsonify }}
+    {% assign emitted = true %}
+  {% endif %}
+{% endfor %}
+]
