@@ -76,6 +76,13 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
   box-shadow: 0 0 12px -2px var(--cy);
 }
 
+#noteSubjects {display:flex;flex-wrap:wrap;gap:8px;max-height:18vh;overflow:auto}
+#noteSubjects:empty {display:none}
+#noteSubjects button.active {background:var(--cy);color:#050711}
+#noteTools {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+#noteTools[hidden], #pdfFrame[hidden] {display:none}
+#noteTools a {color:var(--cy)}
+#resourceList button {overflow-wrap:anywhere;white-space:normal}
 #pdfFrame {
   width: 100%;
   flex: 1;
@@ -88,7 +95,7 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
 </style></head><body><main>
 <header class="hero"><div class="hl"><div class="kick">// GATE CS 2027 · SAI SATHVIK'S</div><h1><span class="g">GATE REVISION PLANNER</span></h1><div class="mu">54 topic tests · 35 subject tests · 6 full mocks · 38 days · up to 8 h/day</div>
 <div class="row" style="margin:12px 0 6px"><label class="mu">START <input type="date" id="sd"></label><button id="core">Core only</button><button id="ex">Expand all</button><button id="rs">Reset</button><button id="workbooks">Workbooks</button>
-<button id="pyqbook">PYQ Book</button></div><div id="bh" class="mu"></div></div><div id="ring"></div></header>
+<button id="pyqbook">PYQ Book</button><button id="notes">Notes</button></div><div id="bh" class="mu"></div></div><div id="ring"></div></header>
 <div hidden><i id="pb"></i><div id="st"></div><div id="blk"></div><div id="bh2"></div></div>
 <div id="tiles"></div><div class="box"><b style="color:var(--cy)">FIRST STUDY · DAYS 1–24</b><div style="margin:6px 0">4 h first study · 4 h tests, corrections and recall · 75 min per topic test · 2 h per subject test, including review</div><div class="mu">D1–4 Cache, DMA and virtual memory · D5–9 Groups, recurrences and graphs · D10–13 Other pending topic · D14–24 Engineering Mathematics from basics</div></div><details class="mkbox" id="indexAll"><summary>ALL TESTS · 54 topic + 35 subject</summary><div id="testIndex"></div></details><h3>SUBJECT MASTERY</h3><div id="subj"></div>
 <details class="mkbox" id="mk"><summary>📈 MOCK SCORE TRACKER</summary><div id="mkb"></div></details><details class="mkbox"><summary id="legacy"></summary><div class="box"><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="history"></pre><input id="oldcode" placeholder="Optional old Sync code"> <button id="importOld">Copy 55-day history</button> <a href="https://ssaisathvik.github.io/saisathvik_/" target="_blank" rel="noopener">Original planner</a></div></details>
@@ -101,6 +108,13 @@ summary{cursor:pointer;padding:11px 13px;list-style:none}summary b{font-size:15p
     <button id="closeResources">✕ Close</button>
   </div>
 
+  <div id="noteTools" hidden>
+    <a href="https://github.com/SSaiSathvik/gate-cs-2027-38-days/tree/main/notes" target="_blank" rel="noopener">Public notes folder ↗</a>
+    <button id="refreshNotes">Refresh</button>
+    <a id="openNote" target="_blank" rel="noopener" hidden>Open PDF ↗</a>
+    <span id="noteStatus" role="status"></span>
+  </div>
+  <div id="noteSubjects" aria-label="Subjects"></div>
   <div id="resourceList"></div>
 
   <iframe
@@ -530,57 +544,94 @@ const resourceModal = $("resourceModal");
 const resourceList = $("resourceList");
 const pdfFrame = $("pdfFrame");
 
-function openResources(type) {
-  $("resourceTitle").textContent = type;
-  resourceList.innerHTML = "";
-  resourceModal.classList.add("show");
+let resourceRequest = 0;
 
-  resourceFiles[type].forEach(([name, filename], index) => {
-    const btn = document.createElement("button");
-
-    btn.textContent = name;
-
-    btn.onclick = () => {
-      resourceList.querySelectorAll("button").forEach(b => {
-        b.classList.remove("active");
-      });
-
-      btn.classList.add("active");
-
-      const folder = type === "Workbooks"
-        ? "workbooks"
-        : "pyq";
-
-      pdfFrame.src =
-        "./sathvik/" + folder + "/" +
-        encodeURIComponent(filename);
-    };
-
-    resourceList.appendChild(btn);
-
-    // Automatically open the first PDF
-    if (index === 0) {
-      btn.click();
+function showResource(name, url, isNote) {
+  const btn = document.createElement("button");
+  btn.textContent = name;
+  btn.onclick = () => {
+    resourceList.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+    pdfFrame.hidden = false;
+    pdfFrame.src = url;
+    if (isNote) {
+      $("openNote").href = url;
+      $("openNote").hidden = false;
     }
-  });
+  };
+  resourceList.appendChild(btn);
 }
 
-// Header buttons
+async function openResources(type) {
+  const request = ++resourceRequest;
+  const notes = type === "Notes";
+  $("resourceTitle").textContent = type;
+  resourceList.replaceChildren();
+  $("noteSubjects").replaceChildren();
+  $("noteTools").hidden = !notes;
+  $("openNote").hidden = true;
+  pdfFrame.hidden = notes;
+  pdfFrame.src = "about:blank";
+  resourceModal.classList.add("show");
+
+  if (!notes) {
+    const folder = type === "Workbooks" ? "workbooks" : "pyq";
+    for (const [name, file] of resourceFiles[type]) {
+      showResource(name, "./sathvik/" + folder + "/" + encodeURIComponent(file), false);
+    }
+  } else {
+    const status = $("noteStatus");
+    status.textContent = "Loading notes…";
+    try {
+      const response = await fetch("./notes.json", {cache:"no-store"});
+      if (!response.ok) throw Error("Index unavailable");
+      const paths = await response.json();
+      if (request !== resourceRequest) return;
+      const files = paths.filter(p => p.startsWith("/notes/") && /\.pdf$/i.test(p))
+        .sort((a,b) => a.localeCompare(b, "en", {numeric:true, sensitivity:"base"}));
+      const groups = new Map();
+      for (const path of files) {
+        const parts = path.slice(7).split("/");
+        const subject = parts.length > 1 ? parts.shift() : "";
+        if (!groups.has(subject)) groups.set(subject, []);
+        groups.get(subject).push([parts.join(" / ").slice(0,-4).replaceAll("_", " "), path]);
+      }
+      status.textContent = "No notes yet. Add a folder for each subject inside notes, then upload your PDFs.";
+      for (const [subject, items] of groups) {
+        const button = document.createElement("button");
+        button.textContent = (subject || "General") + " (" + items.length + ")";
+        button.onclick = () => {
+          $("noteSubjects").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === button));
+          resourceList.replaceChildren();
+          status.textContent = subject || "General";
+          for (const [label, path] of items) {
+            showResource(label, "." + path.split("/").map(encodeURIComponent).join("/"), true);
+          }
+          resourceList.firstElementChild.click();
+        };
+        $("noteSubjects").appendChild(button);
+      }
+      $("noteSubjects").firstElementChild?.click();
+      return;
+    } catch {
+      if (request === resourceRequest) status.textContent = "Couldn’t load notes. Refresh or open the folder above.";
+      return;
+    }
+  }
+  resourceList.firstElementChild?.click();
+}
+
 $("workbooks").onclick = () => openResources("Workbooks");
 $("pyqbook").onclick = () => openResources("PYQ Book");
+$("notes").onclick = $("refreshNotes").onclick = () => openResources("Notes");
 
-// Close viewer
-$("closeResources").onclick = () => {
+function closeResources() {
+  ++resourceRequest;
   resourceModal.classList.remove("show");
   pdfFrame.src = "about:blank";
-};
-
-// Close using Escape key
+}
+$("closeResources").onclick = closeResources;
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") {
-    resourceModal.classList.remove("show");
-    pdfFrame.src = "about:blank";
-  }
+  if (e.key === "Escape" && resourceModal.classList.contains("show")) closeResources();
 });
 
 function migrate(old){
